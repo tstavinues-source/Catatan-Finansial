@@ -248,6 +248,15 @@ window.downloadFullBackup = function() {
                 if (/key|pin|token|secret|password/i.test(k)) delete clone.settings[k];
             });
         }
+        // KEAMANAN (audit 2026-11-28): ciphertext kunci AI berada di luar
+        // settings (node groqApiKeys dan turunannya groqKeys di state),
+        // jadi saringan di atas tidak menjangkaunya. Buang eksplisit agar
+        // berkas cadangan — yang wajar berpindah tangan/disimpan lama —
+        // tidak membawa material kunci sama sekali. Konsekuensinya jujur:
+        // sesudah pemulihan, kunci AI dimasukkan ulang manual (catatan ini
+        // juga tertulis di UI panel Cadangan & Ekspor).
+        delete clone.groqKeys;
+        delete clone.groqApiKeys;
         const payload = { app: 'AuraFi', kind: 'full-backup', exportedAt: new Date().toISOString(), data: clone };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');

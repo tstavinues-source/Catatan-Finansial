@@ -1121,7 +1121,7 @@ window.revokeAiAccessFlow = async function () {
         if (typeof window.showToast === 'function') window.showToast('Layanan belum siap. Coba lagi sebentar lagi.', true);
         return;
     }
-    const yakin = await window.AuraConfirm('Cabut akses AI sekarang?<br><br>Semua kode koneksi yang sudah kamu buat <b>berhenti berlaku</b> — Claude dan Muse tidak bisa lagi membaca atau mencatat bukumu sampai kamu membuat kode baru dari panel ini.');
+    const yakin = await window.AuraConfirm('Cabut akses AI sekarang?<br><br>Semua kode koneksi yang sudah kamu buat <b>berhenti berlaku di server AI</b> — Claude dan Muse tidak bisa lagi membaca atau mencatat bukumu lewat server sampai kamu membuat kode baru dari panel ini.<br><br>Catatan jujur: kode koneksi memuat token masuk akunmu, jadi salinan kode yang terlanjur beredar masih bisa dipakai pihak teknis langsung ke basis data, melewati server. Untuk pencabutan total, ganti kata sandi akunmu (tombol &ldquo;Ganti Kata Sandi (Cabut Total)&rdquo; di panel ini).');
     if (!yakin) return;
     try {
         await FirebaseService.revokeAiAccess();
@@ -1133,9 +1133,40 @@ window.revokeAiAccessFlow = async function () {
             const a = document.getElementById(id);
             if (a) a.classList.add('hidden');
         });
-        if (typeof window.showToast === 'function') window.showToast('Akses AI dicabut. Kode lama tidak berlaku lagi.');
+        if (typeof window.showToast === 'function') window.showToast('Akses AI dicabut di server. Kode lama ditolak server.');
     } catch (e) {
         if (typeof window.showToast === 'function') window.showToast('Gagal mencabut akses. Periksa koneksi lalu coba lagi.', true);
+    }
+};
+
+// Pencabutan TOTAL akses AI: satu-satunya cara mematikan token masuk yang
+// tertanam di kode koneksi adalah mengganti kata sandi akun (Firebase
+// mencabut semua token penyegar saat sandi berubah). Tombol ini memulai
+// alur atur ulang sandi yang sama seperti "Lupa kata sandi?" — tautan
+// dikirim ke email akun yang sedang masuk. Akun Google tidak punya sandi
+// Firebase; untuk akun itu pencabutan total diatur dari Akun Google.
+window.gantiSandiUntukCabutTotal = async function () {
+    if (!window.FirebaseService || typeof window.FirebaseService.resetPassword !== 'function' || typeof window.FirebaseService.getCurrentUserEmail !== 'function') {
+        if (typeof window.showToast === 'function') window.showToast('Layanan belum siap. Coba lagi sebentar lagi.', true);
+        return;
+    }
+    const provider = typeof FirebaseService.getCurrentProvider === 'function' ? FirebaseService.getCurrentProvider() : '';
+    if (provider && provider !== 'password') {
+        if (typeof window.showToast === 'function') window.showToast('Akunmu masuk dengan Google, jadi tidak ada kata sandi AuraFi untuk diganti. Untuk cabut total, kelola sesi & akses akun dari pengaturan Akun Google-mu.', true);
+        return;
+    }
+    const email = FirebaseService.getCurrentUserEmail();
+    if (!email) {
+        if (typeof window.showToast === 'function') window.showToast('Email akun tidak ditemukan. Coba masuk ulang lalu ulangi.', true);
+        return;
+    }
+    const yakin = await window.AuraConfirm('Ganti kata sandi untuk pencabutan total?<br><br>Tautan atur ulang sandi akan dikirim ke <b>email akunmu</b>. Sesudah kata sandi diganti, <b>semua token lama langsung mati</b> — termasuk salinan kode koneksi AI yang mungkin beredar — dan kamu perlu masuk lagi di perangkat lain. Lanjutkan?');
+    if (!yakin) return;
+    try {
+        await FirebaseService.resetPassword(email);
+        if (typeof window.showToast === 'function') window.showToast('Tautan atur ulang sandi sudah dikirim ke ' + email + '. Periksa kotak masuk atau folder spam, ya.');
+    } catch (e) {
+        if (typeof window.showToast === 'function') window.showToast('Gagal mengirim tautan atur ulang sandi. Periksa koneksi lalu coba lagi.', true);
     }
 };
 
