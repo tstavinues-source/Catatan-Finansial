@@ -416,6 +416,13 @@ export const FirebaseService = {
         return (p[0] && p[0].providerId) || '';
     },
 
+    // Email pengguna yang sedang masuk (dipakai alur atur ulang sandi dari
+    // dalam aplikasi, mis. pencabutan total akses AI).
+    getCurrentUserEmail: function() {
+        if (!authInstance || !authInstance.currentUser) return '';
+        return authInstance.currentUser.email || '';
+    },
+
     // Hapus akun & seluruh data pengguna (Kebijakan Privasi + syarat Google Play):
     // sesi disegarkan dulu untuk akun Google, lalu subpohon data milik pengguna
     // dihapus dari basis data, terakhir akun Firebase Auth-nya sendiri.

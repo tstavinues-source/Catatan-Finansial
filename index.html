@@ -14,17 +14,31 @@
     </script>
 
     <script>
-    // Konsol pengembang (eruda) hanya dimuat bila URL memuat ?debug — tombol
-    // melayangnya tidak lagi mengotori tampilan pemakaian sehari-hari.
-    if (new URLSearchParams(location.search).has('debug')) {
+    // Konsol pengembang (eruda) hanya dimuat bila DUA syarat terpenuhi:
+    // URL memuat ?debug DAN pemilik perangkat sudah memasang penanda
+    // localStorage 'aurafi_debug' = 'true' dari konsolnya sendiri.
+    // Tautan ?debug kiriman orang lain saja tidak cukup — penanda itu
+    // tidak bisa dipasang lewat URL (audit keamanan 2026-11-28).
+    var _aurafiDebugOk = false;
+    try { _aurafiDebugOk = localStorage.getItem('aurafi_debug') === 'true'; } catch (e) {}
+    if (_aurafiDebugOk && new URLSearchParams(location.search).has('debug')) {
         var _es = document.createElement('script');
-        _es.src = 'https://cdn.jsdelivr.net/npm/eruda';
+        _es.src = 'https://cdn.jsdelivr.net/npm/eruda@3.4.3/eruda.js';
+        _es.integrity = 'sha512-Q23b2sfkyxrh77VGctNMg2bBxhWdjgwpbKwzuxLw0mjxbxOGFBGrOox9Q5mkVAzpLvXh/z13Pfj6tRxrcmcISQ==';
+        _es.crossOrigin = 'anonymous';
         _es.onload = function () { if (window.eruda) eruda.init(); };
         document.head.appendChild(_es);
     }
     </script>
 
     <meta charset="UTF-8">
+    <!-- CSP (dipulihkan dari r91/PR #109 — sempat hilang diam-diam; audit
+         keamanan 2026-11-28): asal eksternal sesuai audit pemuatan nyata
+         aplikasi. 'unsafe-inline' untuk script/style TIDAK bisa dihindari
+         tahap ini: aplikasi memang inline-heavy (skrip & handler sebaris
+         di berkas ini). frame-ancestors tidak berlaku lewat meta, jadi
+         tidak dicantumkan. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self' https://agrivision-574be-default-rtdb.firebaseio.com wss://agrivision-574be-default-rtdb.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://generativelanguage.googleapis.com https://api.groq.com https://api.exchangerate-api.com https://aurafi-mcp.tstavinues.workers.dev; frame-src https://agrivision-574be.firebaseapp.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>AuraFi V3.2.5 - The Living Wealth OS</title>
     
@@ -36,7 +50,11 @@
     <meta name="apple-mobile-web-app-title" content="AuraFi OS">
     <link rel="apple-touch-icon" href="./icon-192.png">
     
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind Play CDN dipaku ke 3.4.17 (byte-identik dengan yang selama
+         ini dimuat tanpa versi) agar tidak ada penaikan versi diam-diam.
+         SRI tidak dipasang: Play CDN adalah kompiler JIT runtime dan
+         penerbitnya tidak menyediakan hash resmi (audit 2026-11-28). -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     
     <script>
         tailwind.config = {
@@ -52,10 +70,10 @@
         }
     </script>
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&family=Playfair+Display:wght@600;700&family=Inter:wght@400;600;700&family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&family=Archivo:wght@500;700&family=Archivo+Black&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js" integrity="sha512-a+SUDuwNzXDvz4XrIcXHuCf089/iJAoN4lmrXJg18XnduKK6YlDHNRalv4yd1N40OKI80tFidF+rqTFKGPoWFQ==" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha512-CQBWl4fJHWbryGE+Pc7UAxWMUMNMWzWxF4SQo9CgkJIN1kx6djDQZjh3Y8SZ1d+6I+1zze6Z7kHXO7q3UyZAWw==" crossorigin="anonymous"></script>
 
     <script>
     // PENYEMBUHAN CACHE: setiap rilis menaikkan nomor versi di bawah ini.
@@ -1014,7 +1032,7 @@
                         <div class="p-4 bg-black/40 border-x border-b border-[var(--border-glass)] rounded-b-xl mt-[-10px] pt-6 space-y-3">
                             <button onclick="window.downloadFullBackup()" class="aura-action-btn"><i class="fa-solid fa-download"></i> Unduh Cadangan (JSON)</button>
                             <button onclick="window.downloadCSV()" class="w-full py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-[var(--border-glass)] font-bold text-[11px] uppercase tracking-wider transition flex items-center justify-center gap-2"><i class="fa-solid fa-file-csv"></i> Ekspor Transaksi (CSV)</button>
-                            <p class="text-[9px] text-[var(--text-muted)] italic leading-relaxed">Cadangan JSON berisi transaksi, dompet, misi/brankas, dan pengaturan — <b>tanpa</b> kunci API. Transaksi dapat dipulihkan lewat Konfigurasi Lanjutan → Impor Data.</p>
+                            <p class="text-[9px] text-[var(--text-muted)] italic leading-relaxed">Cadangan JSON berisi transaksi, dompet, misi/brankas, dan pengaturan — <b>tanpa</b> kunci API/kunci AI sama sekali. Sesudah memulihkan cadangan, masukkan kembali kunci AI (Groq/Gemini) di panel AI karena kunci tidak ikut tersimpan di berkas cadangan. Transaksi dapat dipulihkan lewat Konfigurasi Lanjutan → Impor Data.</p>
                         </div>
                     </div>
                 </div>
@@ -1046,10 +1064,12 @@
                                 <p>3. Tambah header: nama <b class="text-white">Authorization</b>, nilai dari tombol <b class="text-white">Salin Header</b> di atas.</p>
                                 <p>4. Simpan &amp; hubungkan, lalu coba tanya &ldquo;Saldo saya berapa?&rdquo;. Pada transaksi pertama, Claude akan menanyakan mode konfirmasi pencatatanmu.</p>
                             </div>
-                            <p class="text-[9px] aura-warning-box rounded-xl p-3 leading-relaxed">Kode ini <b>setara kunci akunmu</b> — jangan dibagikan dan jangan ditangkap layar. Saat terhubung, <b>Claude (Anthropic)</b> membaca &amp; memproses data buku yang kamu minta lewat obrolan. Kamu bisa mencabut akses kapan pun dari panel ini; kode lama langsung berhenti berlaku.</p>
+                            <p class="text-[9px] aura-warning-box rounded-xl p-3 leading-relaxed">Kode ini <b>setara kunci akunmu</b> — jangan dibagikan dan jangan ditangkap layar. Saat terhubung, <b>Claude (Anthropic)</b> membaca &amp; memproses data buku yang kamu minta lewat obrolan. Kamu bisa mencabut akses kapan pun dari panel ini — soal batas jujur pencabutan itu, baca catatan di bawah tombol Cabut Akses AI.</p>
                             <p class="text-[9px] text-[var(--text-muted)] leading-relaxed">Memakai <b class="text-white">Muse</b>? Ada panel <b class="text-white">Hubungkan ke Muse</b> di bawah — kode koneksinya sama.</p>
                             <button onclick="window.revokeAiAccessFlow()" class="w-full py-2.5 rounded-xl aura-danger-btn font-bold text-[10px] uppercase tracking-wider transition flex items-center justify-center gap-2"><i class="fa-solid fa-ban"></i> Cabut Akses AI</button>
                             <p class="text-[9px] text-[var(--text-muted)] italic leading-relaxed text-center">Satu pencabutan ini memutus akses Claude dan Muse sekaligus.</p>
+                            <p class="text-[9px] text-[var(--text-muted)] leading-relaxed">Catatan jujur: pencabutan di atas memutus jalur lewat <b class="text-white">server AI</b> — kode lama ditolak server. Namun kode koneksi pada dasarnya memuat <b class="text-white">token masuk akunmu</b>; salinan kode yang terlanjur beredar, di tangan pihak teknis, masih bisa dipakai langsung ke basis data melewati server. Untuk <b class="text-white">pencabutan total</b>, ganti kata sandi akunmu — semua token lama langsung mati.</p>
+                            <button onclick="window.gantiSandiUntukCabutTotal()" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-[var(--border-glass)] font-bold text-[10px] uppercase tracking-wider transition flex items-center justify-center gap-2"><i class="fa-solid fa-key"></i> Ganti Kata Sandi (Cabut Total)</button>
                         </div>
                     </div>
                 </div>
@@ -1100,9 +1120,11 @@ Jangan daftarkan Firebase/Realtime Database langsung sebagai konektor API — ja
                                 <p>4. Muse-mu akan memverifikasi sambungan (baca_saldo &amp; konteks_buku lewat klien MCP) dan melapor kepadamu. Coba tanya &ldquo;Saldo saya berapa?&rdquo;. Pada transaksi pertama, Muse akan menanyakan mode konfirmasi pencatatanmu.</p>
                             </div>
                             <p class="text-[9px] text-[var(--text-muted)] leading-relaxed border border-[var(--border-glass)] rounded-xl p-3"><b class="text-white">Ketersediaan:</b> Muse saat ini tersedia di <b class="text-white">Jepang, Amerika Serikat, Kanada, dan Singapura</b>. Berada di Indonesia? Gunakan panel <b class="text-white">Hubungkan ke Claude</b> di atas.</p>
-                            <p class="text-[9px] aura-warning-box rounded-xl p-3 leading-relaxed">Kode ini <b>setara kunci akunmu</b> — jangan dibagikan dan jangan ditangkap layar. Saat terhubung, <b>Muse (Meta)</b> membaca &amp; memproses data buku yang kamu minta lewat obrolan. Kamu bisa mencabut akses kapan pun dari panel ini; kode lama langsung berhenti berlaku.</p>
+                            <p class="text-[9px] aura-warning-box rounded-xl p-3 leading-relaxed">Kode ini <b>setara kunci akunmu</b> — jangan dibagikan dan jangan ditangkap layar. Saat terhubung, <b>Muse (Meta)</b> membaca &amp; memproses data buku yang kamu minta lewat obrolan. Kamu bisa mencabut akses kapan pun dari panel ini — soal batas jujur pencabutan itu, baca catatan di bawah tombol Cabut Akses AI.</p>
                             <button onclick="window.revokeAiAccessFlow()" class="w-full py-2.5 rounded-xl aura-danger-btn font-bold text-[10px] uppercase tracking-wider transition flex items-center justify-center gap-2"><i class="fa-solid fa-ban"></i> Cabut Akses AI</button>
                             <p class="text-[9px] text-[var(--text-muted)] italic leading-relaxed text-center">Satu pencabutan ini memutus akses Claude dan Muse sekaligus.</p>
+                            <p class="text-[9px] text-[var(--text-muted)] leading-relaxed">Catatan jujur: pencabutan di atas memutus jalur lewat <b class="text-white">server AI</b> — kode lama ditolak server. Namun kode koneksi pada dasarnya memuat <b class="text-white">token masuk akunmu</b>; salinan kode yang terlanjur beredar, di tangan pihak teknis, masih bisa dipakai langsung ke basis data melewati server. Untuk <b class="text-white">pencabutan total</b>, ganti kata sandi akunmu — semua token lama langsung mati.</p>
+                            <button onclick="window.gantiSandiUntukCabutTotal()" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-[var(--border-glass)] font-bold text-[10px] uppercase tracking-wider transition flex items-center justify-center gap-2"><i class="fa-solid fa-key"></i> Ganti Kata Sandi (Cabut Total)</button>
                         </div>
                     </div>
                 </div>
