@@ -46,12 +46,198 @@ const smartRender = () => {
         if (initialDataArrived.transactions && initialDataArrived.settings && initialDataArrived.goals) {
             isInitialLoadComplete = true;
             if (typeof window.hideLoading === 'function') window.hideLoading();
+            hideLoadFailure();
+        } else if (initialDataArrived.transactions && initialDataArrived.settings) {
+            // GERBANG DILONGGARKAN (perbaikan "tampil 0"): dua saluran inti
+            // buku — transaksi + settings — sudah cukup untuk merender dasbor
+            // yang jujur. Goals yang masih tertunda atau gagal tidak lagi
+            // menahan seluruh dasbor sebagai buku kosong; kegagalannya
+            // ditandai lewat banner gagal-muat (refreshLoadFailureBanner).
+            isInitialLoadComplete = true;
+            if (typeof window.hideLoading === 'function') window.hideLoading();
+            refreshLoadFailureBanner();
         } else {
-            return; 
+            // Data inti belum cukup tiba: JANGAN render keadaan awal yang
+            // kosong seolah itu isi buku. Tampilkan keadaan gagal yang
+            // terlihat bila ada saluran inti yang sudah gagal permanen.
+            refreshLoadFailureBanner();
+            return;
         }
     }
     requestAnimationFrame(() => forceUIRender());
 };
+
+// ============================================================================
+// 🚑 PENGAWAS LISTENER REALTIME: CALLBACK GALAT + PEMULIHAN DALAM SESI
+// ============================================================================
+// PERBAIKAN "TAMPIL 0" (diagnosis 2026-12-02): sebelumnya keenam listener di
+// pengamat auth dipasang TANPA callback galat. Bila server membatalkan sebuah
+// listen (mis. token sesi tersimpan ditolak), SDK menyampaikan galatnya hanya
+// ke callback yang tidak ada itu — tidak ada log, tidak ada percobaan ulang,
+// tidak ada penyegaran token — dan listener yang batal tidak pernah mencoba
+// lagi selama sesi itu. Dasbor lalu menampilkan keadaan awal AuraState yang
+// kosong sebagai "0", seolah buku kosong, sampai pengguna menghapus
+// penyimpanan aplikasi dan login ulang (sesi baru = listener baru).
+// Sekarang setiap listener dipasang lewat subscribeChannel():
+//   1. galat dicatat lewat Logger.error,
+//   2. token sesi dipaksa segar (getIdToken(true)) lalu listener yang gagal
+//      dipasang ulang di dalam sesi yang sama — tanpa reload, tanpa hapus
+//      penyimpanan — dengan jeda bertingkat dan batas percobaan,
+//   3. sesudah batas percobaan habis, saluran ditandai gagal dan banner
+//      "gagal memuat" yang TERLIHAT ditampilkan (bukan buku kosong berisi 0).
+const SALURAN_INTI = ['transactions', 'settings', 'goals'];
+const LISTENER_MAKS_PERCOBAAN = 3;
+const LISTENER_JEDA_PERCOBAAN_MS = [1500, 4000, 10000];
+const BATAS_MUAT_AWAL_MS = 15000;
+
+let listenerSession = 0;
+let channelRegistry = {};
+let muatAwalTimer = null;
+
+const trackListenerUnsub = (unsub) => {
+    if (!Array.isArray(AuraState.listeners)) AuraState.listeners = [];
+    AuraState.listeners.push(unsub);
+};
+
+const untrackListenerUnsub = (unsub) => {
+    const arr = AuraState.listeners || [];
+    const idx = arr.indexOf(unsub);
+    if (idx !== -1) arr.splice(idx, 1);
+};
+
+function getLoadFailureBanner() {
+    let el = document.getElementById('aurafi-load-failure');
+    if (el) return el;
+    el = document.createElement('div');
+    el.id = 'aurafi-load-failure';
+    el.setAttribute('role', 'alert');
+    el.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:600;display:none;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;background:#b91c1c;color:#ffffff;padding:10px 14px;font-size:13px;line-height:1.45;box-shadow:0 2px 12px rgba(0,0,0,0.35);';
+    const teks = document.createElement('span');
+    teks.textContent = 'Data gagal dimuat — ini BUKAN buku kosong. Datamu tersimpan aman di server; yang gagal adalah memuatnya ke layar.';
+    const tombol = document.createElement('button');
+    tombol.type = 'button';
+    tombol.textContent = 'Coba Lagi';
+    tombol.style.cssText = 'background:#ffffff;color:#b91c1c;border:none;border-radius:8px;padding:6px 14px;font-weight:700;font-size:13px;cursor:pointer;';
+    tombol.addEventListener('click', () => retryFailedChannels());
+    el.appendChild(teks);
+    el.appendChild(tombol);
+    document.body.appendChild(el);
+    return el;
+}
+
+function showLoadFailure() {
+    try { getLoadFailureBanner().style.display = 'flex'; } catch (e) { /* abaikan */ }
+}
+
+function hideLoadFailure() {
+    const el = document.getElementById('aurafi-load-failure');
+    if (el) el.style.display = 'none';
+}
+
+// Banner tampil bila ada saluran INTI yang gagal permanen dan data inti
+// belum lengkap; banner sembunyi begitu data inti lengkap tiba.
+function refreshLoadFailureBanner() {
+    const intiLengkap = SALURAN_INTI.every((nama) => initialDataArrived[nama]);
+    if (intiLengkap) { hideLoadFailure(); return; }
+    const intiGagal = SALURAN_INTI.some((nama) => channelRegistry[nama] && channelRegistry[nama].gagal);
+    if (intiGagal) showLoadFailure();
+}
+
+function clearInitialLoadWatchdog() {
+    if (muatAwalTimer) { clearTimeout(muatAwalTimer); muatAwalTimer = null; }
+}
+
+function startInitialLoadWatchdog() {
+    clearInitialLoadWatchdog();
+    const sesi = listenerSession;
+    muatAwalTimer = setTimeout(() => {
+        if (sesi !== listenerSession) return;
+        if (!isInitialLoadComplete) {
+            Logger.warn('Firebase', 'Data inti belum tiba sesudah batas waktu muat awal; menampilkan keadaan gagal-muat.');
+            showLoadFailure();
+        }
+    }, BATAS_MUAT_AWAL_MS);
+}
+
+// showLoading/hideLoading sebelumnya DIPANGGIL (di smartRender dan di
+// pengamat auth) tetapi tidak didefinisikan di mana pun di repo — kode mati,
+// jadi pengguna tidak pernah tahu aplikasi sedang memuat atau gagal memuat.
+// Definisi seminimal mungkin di sini: keduanya menandai awal & akhir
+// pemuatan awal, dan showLoading sekaligus memasang batas waktunya.
+window.showLoading = function() { startInitialLoadWatchdog(); };
+window.hideLoading = function() { clearInitialLoadWatchdog(); };
+
+// Pasang satu listener realtime dengan callback galat + pemulihan dalam
+// sesi. `inti` menandai saluran yang menentukan render awal dasbor.
+function subscribeChannel(nama, refObj, inti, onData) {
+    const entry = { inti: !!inti, percobaan: 0, gagal: false, unsub: null, attach: null };
+    const attach = () => {
+        if (entry.unsub) {
+            try { entry.unsub(); } catch (e) { /* abaikan */ }
+            untrackListenerUnsub(entry.unsub);
+            entry.unsub = null;
+        }
+        const sesi = listenerSession;
+        const unsub = onValue(refObj,
+            (snapshot) => {
+                entry.percobaan = 0;
+                entry.gagal = false;
+                onData(snapshot);
+                refreshLoadFailureBanner();
+            },
+            (err) => {
+                Logger.error('Firebase', `Listener "${nama}" dibatalkan server; data saluran ini belum termuat.`, err);
+                untrackListenerUnsub(unsub);
+                if (entry.unsub === unsub) entry.unsub = null;
+                if (sesi !== listenerSession || channelRegistry[nama] !== entry) return;
+                if (entry.percobaan < LISTENER_MAKS_PERCOBAAN) {
+                    const jeda = LISTENER_JEDA_PERCOBAAN_MS[entry.percobaan] || 10000;
+                    entry.percobaan++;
+                    // Paksa segarkan token sesi dulu — pemicu listen yang
+                    // ditolak paling mungkin adalah token sesi tersimpan
+                    // yang tidak lagi diterima server. Gagal segar pun
+                    // listener tetap dipasang ulang (galat berikutnya yang
+                    // memutuskan), selalu di dalam sesi yang sama.
+                    const userAktif = authInstance && authInstance.currentUser;
+                    const segarkan = userAktif
+                        ? userAktif.getIdToken(true).catch((e) => { Logger.warn('Firebase', 'Penyegaran token paksa gagal; tetap memasang ulang listener.', e); })
+                        : Promise.resolve();
+                    segarkan.finally(() => {
+                        setTimeout(() => {
+                            if (sesi !== listenerSession || channelRegistry[nama] !== entry) return;
+                            attach();
+                        }, jeda);
+                    });
+                } else {
+                    entry.gagal = true;
+                    Logger.error('Firebase', `Listener "${nama}" menyerah sesudah ${LISTENER_MAKS_PERCOBAAN} kali percobaan ulang.`);
+                    refreshLoadFailureBanner();
+                }
+            });
+        entry.unsub = unsub;
+        trackListenerUnsub(unsub);
+    };
+    entry.attach = attach;
+    channelRegistry[nama] = entry;
+    attach();
+}
+
+// Tombol "Coba Lagi" pada banner: pasang ulang saluran yang gagal permanen
+// atau yang data intinya belum pernah tiba, dengan hitungan percobaan baru.
+function retryFailedChannels() {
+    Object.keys(channelRegistry).forEach((nama) => {
+        const entry = channelRegistry[nama];
+        if (!entry) return;
+        const belumTiba = entry.inti && !initialDataArrived[nama];
+        if (entry.gagal || belumTiba) {
+            entry.percobaan = 0;
+            entry.gagal = false;
+            entry.attach();
+        }
+    });
+    hideLoadFailure();
+    startInitialLoadWatchdog();
+}
 
 // ============================================================================
 // 🛡️ PENGELOLA SIKLUS HIDUP LISTENER REALTIME (ANTI-DUPLIKASI)
@@ -107,6 +293,13 @@ try {
     }, 10000);
 
     onAuthStateChanged(authInstance, (user) => {
+        // Sesi auth baru: naikkan nomor sesi agar timer percobaan ulang
+        // listener dari sesi sebelumnya gugur, kosongkan registri saluran,
+        // dan sembunyikan banner gagal-muat dari sesi sebelumnya.
+        listenerSession++;
+        channelRegistry = {};
+        clearInitialLoadWatchdog();
+        hideLoadFailure();
         // Selalu bersihkan listener lama dulu (mencegah listener dobel jika
         // event auth berubah lagi sebelum listener sebelumnya sempat dilepas,
         // misalnya saat ganti akun tanpa reload penuh).
@@ -130,7 +323,7 @@ try {
             //    digabung dari listener duplikat yang sebelumnya ada di dashboard.js)
             // ====================================================================
             const txRef = ref(dbInstance, `${APP_CONFIG.LEDGER_NODE}/${uid}/transactions`);
-            const txUnsub = onValue(txRef, (snapshot) => {
+            subscribeChannel('transactions', txRef, true, (snapshot) => {
                 const data = snapshot.val();
                 const activeArr = [];
                 const trashArr = [];
@@ -165,14 +358,13 @@ try {
                 
                 smartRender();
             });
-            AuraState.listeners.push(txUnsub);
 
             // ====================================================================
             // 2. SETTINGS (+ efek samping UI yang sebelumnya ada di listener
             //    duplikat dashboard.js: budget, groq keys, preferensi AI, profil)
             // ====================================================================
             const settingsRef = ref(dbInstance, `${APP_CONFIG.LEDGER_NODE}/${uid}/settings`);
-            const settingsUnsub = onValue(settingsRef, (snapshot) => {
+            subscribeChannel('settings', settingsRef, true, (snapshot) => {
                 const data = snapshot.val() || {};
                 AuraState.data.settings = data;
 
@@ -232,13 +424,12 @@ try {
                 initialDataArrived.settings = true; 
                 smartRender();
             });
-            AuraState.listeners.push(settingsUnsub);
 
             // ====================================================================
             // 3. GOALS
             // ====================================================================
             const goalsRef = ref(dbInstance, `${APP_CONFIG.LEDGER_NODE}/${uid}/goals`);
-            const goalsUnsub = onValue(goalsRef, (snapshot) => {
+            subscribeChannel('goals', goalsRef, true, (snapshot) => {
                 const data = snapshot.val();
                 const arr = [];
                 if (data) {
@@ -249,13 +440,12 @@ try {
                 initialDataArrived.goals = true; 
                 smartRender();
             });
-            AuraState.listeners.push(goalsUnsub);
 
             // ====================================================================
             // 4. WALLETS (sebelumnya hanya dipasang lewat listener duplikat)
             // ====================================================================
             const walletsRef = ref(dbInstance, `${APP_CONFIG.LEDGER_NODE}/${uid}/wallets`);
-            const walletsUnsub = onValue(walletsRef, (snapshot) => {
+            subscribeChannel('wallets', walletsRef, false, (snapshot) => {
                 AuraState.data.wallets = snapshot.val() || {};
                 if (typeof window.debouncedCalculateAll === 'function') window.debouncedCalculateAll();
                 // Dropdown dompet tagihan rutin diisi ulang di sini karena data
@@ -264,25 +454,23 @@ try {
                 if (typeof window.populateRecurringWalletSelect === 'function') window.populateRecurringWalletSelect();
                 if (typeof window.renderRecurringUIForBudget === 'function') window.renderRecurringUIForBudget();
             });
-            AuraState.listeners.push(walletsUnsub);
 
             // ====================================================================
             // 5. ORACLE CHATS (sebelumnya hanya dipasang lewat listener duplikat)
             // ====================================================================
             const chatRef = ref(dbInstance, `${APP_CONFIG.LEDGER_NODE}/${uid}/oracleChats`);
-            const chatUnsub = onValue(chatRef, (snapshot) => {
+            subscribeChannel('oracleChats', chatRef, false, (snapshot) => {
                 const data = snapshot.val() || {};
                 AuraState.data.oracleChats = Object.keys(data).map(key => ({ id: key, ...data[key] }));
                 if (typeof window.renderOracleChats === 'function') window.renderOracleChats();
             });
-            AuraState.listeners.push(chatUnsub);
 
             // ====================================================================
             // 6. UTANG & PIUTANG (node 'debts'; catatan terhapus lunak disaring
             //    keluar dari daftar aktif — sisa & status diturunkan di handler)
             // ====================================================================
             const debtsRef = ref(dbInstance, `${APP_CONFIG.LEDGER_NODE}/${uid}/debts`);
-            const debtsUnsub = onValue(debtsRef, (snapshot) => {
+            subscribeChannel('debts', debtsRef, false, (snapshot) => {
                 const data = snapshot.val();
                 const arr = [];
                 if (data) {
@@ -295,7 +483,6 @@ try {
                 AuraState.data.debts = arr;
                 smartRender();
             });
-            AuraState.listeners.push(debtsUnsub);
 
         } else {
             AuraState.user.uid = null;
