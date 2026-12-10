@@ -91,6 +91,15 @@ async function ensureAiKeySalt() {
     return salt;
 }
 
+window.toggleTampilkanChat = async function(el) {
+    const menyala = !!(el && el.checked);
+    try {
+        await SupabaseService.updateSettings({ tampilkanChat: menyala });
+        AuraState.data.settings.tampilkanChat = menyala;
+    } catch (e) { /* tetap terapkan lokal */ AuraState.data.settings.tampilkanChat = menyala; }
+    if (typeof window.terapkanVisibilitasChat === 'function') window.terapkanVisibilitasChat();
+};
+
 window.addGroqKey = async function() {
     const input = document.getElementById('new-groq-key');
     if (!input) return;
@@ -179,6 +188,7 @@ window.removeGroqKey = async function(index) {
 };
 
 window.renderGroqKeysUI = async function() {
+    if (typeof window.terapkanVisibilitasChat === 'function') window.terapkanVisibilitasChat();
     // Dekripsi format v2 bersifat asinkron (WebCrypto): hitung dulu semua
     // kunci polosnya, baru gambar. Pemanggil fungsi ini tidak menunggu
     // hasilnya (penyegar tampilan), jadi aman dijadikan async.
@@ -324,6 +334,7 @@ window.removeGeminiKey = async function(index) {
 };
 
 window.renderGeminiKeysUI = async function() {
+    if (typeof window.terapkanVisibilitasChat === 'function') window.terapkanVisibilitasChat();
     // Dekripsi format v2 bersifat asinkron (WebCrypto): hitung dulu semua
     // kunci polosnya, baru gambar. Pemanggil fungsi ini tidak menunggu
     // hasilnya (penyegar tampilan), jadi aman dijadikan async.
