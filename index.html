@@ -92,7 +92,7 @@
             }
         } } catch (e) {} })();
     </script>
-    <link rel="stylesheet" href="./css/style.css?v=20261211a">
+    <link rel="stylesheet" href="./css/style.css?v=20261211b">
 </head>
 
 <body class="font-sans antialiased flex justify-center h-[100dvh] w-full overflow-hidden bg-black text-[var(--text-main)]">
@@ -2015,30 +2015,16 @@ Jangan daftarkan Supabase langsung sebagai konektor API — jalur itu memang dit
             </div>
         </div>
 
-        <nav class="w-full h-[84px] glass-nav flex justify-around md:justify-center md:gap-16 items-center px-2 z-50 shrink-0 safe-pb transition-all">
-            <button onclick="window.switchView('dashboard')" class="nav-btn flex flex-col items-center justify-center gap-1 w-16 h-full text-[var(--accent-primary)] active:scale-90 transition group" data-target="dashboard">
-                <div class="w-10 h-10 rounded-full flex items-center justify-center group-hover:bg-white/5 transition"><svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s5.5 5.2 5.5 9.5a5.5 5.5 0 0 1-11 0C6.5 8.2 12 3 12 3z"/><path d="M12 21a2.8 2.8 0 0 1-2.8-2.8c0-1.7 2.8-4 2.8-4s2.8 2.3 2.8 4A2.8 2.8 0 0 1 12 21z"/></svg></div>
-                <span class="text-[10px] font-black tracking-widest uppercase">Core</span>
-            </button>
-            <button onclick="window.switchView('transactions')" class="nav-btn flex flex-col items-center justify-center gap-1 w-16 h-full text-[var(--text-muted)] hover:text-white active:scale-90 transition group" data-target="transactions">
-                <div class="w-10 h-10 rounded-full flex items-center justify-center group-hover:bg-white/5 transition"><svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6h12M8.5 12h12M8.5 18h12"/><circle cx="4" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg></div>
-                <span class="text-[10px] font-black tracking-widest uppercase">Log</span>
-            </button>
-            <button onclick="window.switchView('analytics')" class="nav-btn flex flex-col items-center justify-center gap-1 w-16 h-full text-[var(--text-muted)] hover:text-white active:scale-90 transition group" data-target="analytics">
-                <div class="w-10 h-10 rounded-full flex items-center justify-center group-hover:bg-white/5 transition"><svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></svg></div>
-                <span class="text-[10px] font-black tracking-widest uppercase">Stats</span>
-            </button>
-            <button onclick="window.switchView('budgets')" class="nav-btn flex flex-col items-center justify-center gap-1 w-16 h-full text-[var(--text-muted)] hover:text-white active:scale-90 transition group" data-target="budgets">
-                <div class="w-10 h-10 rounded-full flex items-center justify-center group-hover:bg-white/5 transition"><svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18a1 1 0 0 1 1 1v2"/><path d="M3 7.5V17a2.5 2.5 0 0 0 2.5 2.5H19a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H5.5A2.5 2.5 0 0 1 3 7.5z"/><circle cx="16.8" cy="14.5" r="1.2" fill="currentColor" stroke="none"/></svg></div>
-                <span class="text-[10px] font-black tracking-widest uppercase">Budget</span>
-            </button>
-            <button onclick="window.switchView('oracle')" class="nav-btn flex flex-col items-center justify-center gap-1 w-16 h-full text-[var(--text-muted)] hover:text-white active:scale-90 transition group relative" data-target="oracle">
-                <div class="w-10 h-10 rounded-full flex items-center justify-center group-hover:bg-white/5 transition relative">
-                    <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.3 11c.6.5 1 1.1 1.2 2h3.9c.2-.9.6-1.5 1.2-2A6 6 0 0 0 12 3z"/></svg>
-                </div>
-                <span class="text-[10px] font-black tracking-widest uppercase">Wawasan</span>
-            </button>
-        </nav>
+        <div class="aura-dock-wrap shrink-0 z-50">
+            <nav id="aura-dock" aria-label="Navigasi utama">
+                <div class="dock-ind" id="dock-ind" aria-hidden="true"></div>
+                <button onclick="window.switchView('dashboard')" class="nav-btn dock-tab" data-target="dashboard" aria-label="Core"><svg class="icon-beat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s5.5 5.2 5.5 9.5a5.5 5.5 0 0 1-11 0C6.5 8.2 12 3 12 3z"/><path d="M12 21a2.8 2.8 0 0 1-2.8-2.8c0-1.7 2.8-4 2.8-4s2.8 2.3 2.8 4A2.8 2.8 0 0 1 12 21z"/></svg><span class="dock-label">Core</span></button>
+                <button onclick="window.switchView('transactions')" class="nav-btn dock-tab" data-target="transactions" aria-label="Log"><svg class="icon-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6h12M8.5 12h12M8.5 18h12"/><circle cx="4" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg><span class="dock-label">Log</span></button>
+                <button onclick="window.switchView('analytics')" class="nav-btn dock-tab" data-target="analytics" aria-label="Stats"><svg class="icon-wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><span class="dock-label">Stats</span></button>
+                <button onclick="window.switchView('budgets')" class="nav-btn dock-tab" data-target="budgets" aria-label="Budget"><svg class="icon-tilt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18a1 1 0 0 1 1 1v2"/><path d="M3 7.5V17a2.5 2.5 0 0 0 2.5 2.5H19a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H5.5A2.5 2.5 0 0 1 3 7.5z"/><circle cx="16.8" cy="14.5" r="1.2" fill="currentColor" stroke="none"/></svg><span class="dock-label">Budget</span></button>
+                <button onclick="window.switchView('oracle')" class="nav-btn dock-tab" data-target="oracle" aria-label="Wawasan"><svg class="icon-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.3 11c.6.5 1 1.1 1.2 2h3.9c.2-.9.6-1.5 1.2-2A6 6 0 0 0 12 3z"/></svg><span class="dock-label">Wawasan</span></button>
+            </nav>
+        </div>
         <button id="chat-show-btn" onclick="window.toggleChatBar(false)" class="hidden fixed right-4 bottom-[100px] z-40 w-12 h-12 rounded-full bg-accent text-[var(--invert-contrast)] shadow-2xl items-center justify-center active:scale-90 transition" aria-label="Tampilkan kotak chat">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg>
         </button>
@@ -2137,7 +2123,7 @@ Jangan daftarkan Supabase langsung sebagai konektor API — jalur itu memang dit
         </div>
     </div>
 
-        <script type="module" src="./js/main.js?v=20261029q"></script>
+        <script type="module" src="./js/main.js?v=20261211a"></script>
 
 </body>
 </html>

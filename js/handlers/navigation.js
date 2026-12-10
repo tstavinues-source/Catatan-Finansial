@@ -92,6 +92,57 @@ window.switchView = function(viewId) {
 
     AuraState.system.activeView = viewId;
 
+
+// ============================================================================
+// DOCK NAVIGASI PIL MELAYANG (teknik Sistem Salon, 11 Des 2026)
+// Indikator diukur pada geometri akhir (transisi lebar dimatikan sesaat),
+// lalu meluncur dengan pegasnya sendiri dan meregang sebanding jarak pindah.
+// Warna pil + glow per tab; indikator sembunyi bila tampilan aktif bukan tab.
+// ============================================================================
+const DOCK_WARNA = {
+    dashboard:    ['linear-gradient(135deg,#9c5423,#d97e3f)', 'rgba(224,138,76,.5)'],
+    transactions: ['linear-gradient(135deg,#3d5a73,#5b84a6)', 'rgba(127,178,217,.5)'],
+    analytics:    ['linear-gradient(135deg,#556b35,#7d9b52)', 'rgba(163,184,107,.5)'],
+    budgets:      ['linear-gradient(135deg,#8a6a2a,#c49b4a)', 'rgba(217,178,107,.5)'],
+    oracle:       ['linear-gradient(135deg,#5f4a7a,#8a6fb0)', 'rgba(180,138,217,.5)']
+};
+let dockIdx = -1;
+function updateDock(viewId) {
+    const dock = document.getElementById('aura-dock');
+    const ind = document.getElementById('dock-ind');
+    if (!dock || !ind) return;
+    const tabs = dock.querySelectorAll('.dock-tab');
+    let aktif = null, idx = -1;
+    tabs.forEach(function (b, i) {
+        const on = b.dataset.target === viewId;
+        b.classList.toggle('on', on);
+        if (on) { aktif = b; idx = i; }
+    });
+    if (!aktif) { ind.classList.remove('tampil'); dockIdx = -1; return; }
+    const warna = DOCK_WARNA[viewId];
+    if (warna) {
+        dock.style.setProperty('--dock-pill', warna[0]);
+        dock.style.setProperty('--dock-glow', warna[1]);
+    }
+    if (!dock.clientWidth) { dockIdx = -1; return; }
+    dock.classList.add('dock-ukur');
+    const kiri = aktif.offsetLeft, lebar = aktif.offsetWidth;
+    dock.classList.remove('dock-ukur');
+    ind.style.left = kiri + 'px';
+    ind.style.width = lebar + 'px';
+    ind.classList.add('tampil');
+    if (dockIdx >= 0 && idx !== dockIdx) {
+        const regang = 1 + Math.min(Math.abs(idx - dockIdx) * 0.12, 0.32);
+        ind.style.transform = 'scale(' + regang + ', ' + (1 / Math.sqrt(regang)) + ')';
+        setTimeout(function () { ind.style.transform = ''; }, 140);
+    }
+    dockIdx = idx;
+}
+window.addEventListener('resize', function () { updateDock(AuraState.system.activeView); });
+document.addEventListener('DOMContentLoaded', function () {
+    setTimeout(function () { updateDock(AuraState.system.activeView || 'dashboard'); }, 60);
+});
+
     const navBtns = document.querySelectorAll('.nav-btn');
     for (let i = 0; i < navBtns.length; i++) {
         const btn = navBtns[i];
@@ -103,6 +154,7 @@ window.switchView = function(viewId) {
             btn.classList.remove('text-[var(--accent-primary)]');
         }
     }
+    updateDock(viewId);
 
     if (viewId === 'dashboard' || viewId === 'analytics') {
         if (typeof window.debouncedCalculateAll === 'function') window.debouncedCalculateAll();

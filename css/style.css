@@ -1006,3 +1006,47 @@ html[data-skin="brutal"] [data-ikon] > img.ikon-tema-img {
 .auth-panel .auth-sweep { opacity: 0; transform: translateX(14px); }
 .auth-panel.on .auth-sweep { animation: auth-sweep-in .45s cubic-bezier(.2,.8,.3,1) forwards; animation-delay: var(--d, 0s); }
 @keyframes auth-sweep-in { to { opacity: 1; transform: none; } }
+
+/* ===== Dock navigasi pil melayang (teknik Sistem Salon, 11 Des 2026) =====
+   Pil di tengah selebar isi; tab aktif melebar 44→122px; indikator
+   meregang sebanding jarak pindah; warna+glow per tab diatur JS lewat
+   --dock-pill/--dock-glow. Pil lama (#aura-nav-pill) dipensiunkan. */
+#aura-nav-pill { display: none !important; }
+.aura-dock-wrap { display: flex; justify-content: center; padding: 8px 14px calc(12px + env(safe-area-inset-bottom)); }
+#aura-dock { position: relative; display: flex; align-items: center; gap: 4px; width: max-content; max-width: 100%;
+    padding: 5px; background: var(--bg-surface); border: 1px solid var(--border-glass); border-radius: 34px;
+    box-shadow: 0 24px 48px -12px rgba(0,0,0,.45), 0 2px 4px rgba(0,0,0,.2), 0 0 50px -10px var(--dock-glow, rgba(224,138,76,.45)), inset 0 1px 1.5px rgba(255,255,255,.12);
+    transition: box-shadow .4s ease; }
+.dock-ind { position: absolute; top: 5px; left: 5px; height: 50px; width: 44px; border-radius: 25px; pointer-events: none; opacity: 0;
+    background: var(--dock-pill, linear-gradient(135deg,#9c5423,#d97e3f));
+    box-shadow: inset 0 1.2px 1.5px rgba(255,255,255,.45), inset 0 -1.5px 2px rgba(0,0,0,.18), 0 4px 12px rgba(0,0,0,.15), 0 12px 28px -4px var(--dock-glow, rgba(224,138,76,.45));
+    transition: left .42s cubic-bezier(.34,1.3,.64,1), width .42s cubic-bezier(.34,1.3,.64,1), transform .18s ease-out, background .35s ease, box-shadow .35s ease, opacity .25s ease; }
+.dock-ind.tampil { opacity: 1; }
+.dock-tab { position: relative; z-index: 2; flex: 0 1 auto; width: 44px; min-width: 36px; height: 50px; margin: 0; padding: 0 10px;
+    border: 0; background: none; border-radius: 25px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+    cursor: pointer; color: var(--text-muted); font-family: inherit; outline: none;
+    transition: width .42s cubic-bezier(.34,1.3,.64,1), color .3s ease; }
+.dock-tab:hover { color: var(--text-main); }
+.dock-tab.on { width: 122px; color: #fff; }
+.dock-tab svg { width: 20px; height: 20px; flex: none; }
+.dock-tab.on svg { stroke-width: 2.3; }
+.dock-label { margin-left: 7px; font-size: 12.5px; font-weight: 600; letter-spacing: -.4px; white-space: nowrap; opacity: 0; max-width: 0; overflow: hidden;
+    transform: translateY(4px); transition: opacity .2s ease, max-width .42s cubic-bezier(.34,1.3,.64,1), transform .3s ease, letter-spacing .3s ease; }
+.dock-tab.on .dock-label { opacity: 1; max-width: 66px; letter-spacing: .2px; transform: translateY(0);
+    transition: opacity .25s ease .08s, max-width .42s cubic-bezier(.34,1.3,.64,1), transform .35s cubic-bezier(.34,1.3,.64,1) .05s, letter-spacing .35s ease .05s; }
+@keyframes dock-bounce { 40% { transform: translateY(-3px) scale(1.12); } }
+@keyframes dock-tilt { 45% { transform: rotate(-16deg) scale(1.15); } }
+@keyframes dock-beat { 35% { transform: scale(1.26); } 65% { transform: scale(.92); } }
+@keyframes dock-wave { 50% { transform: scaleY(1.22); } }
+.dock-tab.on .icon-bounce { animation: dock-bounce .45s cubic-bezier(.34,1.5,.64,1); }
+.dock-tab.on .icon-tilt { animation: dock-tilt .45s cubic-bezier(.34,1.5,.64,1); }
+.dock-tab.on .icon-beat { animation: dock-beat .5s cubic-bezier(.34,1.6,.64,1); }
+.dock-tab.on .icon-wave { animation: dock-wave .45s cubic-bezier(.34,1.5,.64,1); }
+#aura-dock.dock-ukur .dock-tab { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+    #aura-dock, .dock-ind, .dock-tab, .dock-label { transition: none !important; }
+    .dock-tab.on svg { animation: none !important; }
+}
+html.aura-reduce-motion #aura-dock, html.aura-reduce-motion .dock-ind,
+html.aura-reduce-motion .dock-tab, html.aura-reduce-motion .dock-label { transition: none !important; }
+html.aura-reduce-motion .dock-tab.on svg { animation: none !important; }
