@@ -4,6 +4,7 @@ name: Bangun APK Android
 # perubahan di main / branch Android, atau dijalankan manual dari tab Actions.
 on:
   workflow_dispatch:
+  pull_request:
   push:
     branches:
       - main
