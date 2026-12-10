@@ -1015,7 +1015,7 @@ html[data-skin="brutal"] [data-ikon] > img.ikon-tema-img {
 #aura-nav-pill { display: none !important; }
 .aura-dock-wrap { padding: 0; }
 #aura-dock { position: relative; display: flex; align-items: center; justify-content: space-around; gap: 4px; width: 100%;
-    padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--bg-surface); border-top: 1px solid var(--border-glass);
+    padding: 10px 10px calc(24px + env(safe-area-inset-bottom, 0px)); background: var(--bg-surface); border-top: 1px solid var(--border-glass);
     box-shadow: 0 -12px 32px -12px rgba(0,0,0,.35), 0 0 50px -14px var(--dock-glow, rgba(224,138,76,.45));
     transition: box-shadow .4s ease; }
 .dock-ind { position: absolute; top: 8px; left: 10px; height: 50px; width: 44px; border-radius: 25px; pointer-events: none; opacity: 0;
@@ -1029,7 +1029,7 @@ html[data-skin="brutal"] [data-ikon] > img.ikon-tema-img {
     transition: width .42s cubic-bezier(.34,1.3,.64,1), color .3s ease; }
 .dock-tab:hover { color: var(--text-main); }
 .dock-tab.on { width: 122px; color: #fff; }
-.dock-tab svg { width: 20px; height: 20px; flex: none; }
+.dock-tab svg { width: 22px; height: 22px; flex: none; }
 .dock-tab.on svg { stroke-width: 2.3; }
 .dock-label { margin-left: 7px; font-size: 12.5px; font-weight: 600; letter-spacing: -.4px; white-space: nowrap; opacity: 0; max-width: 0; overflow: hidden;
     transform: translateY(4px); transition: opacity .2s ease, max-width .42s cubic-bezier(.34,1.3,.64,1), transform .3s ease, letter-spacing .3s ease; }
