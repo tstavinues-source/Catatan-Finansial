@@ -92,7 +92,7 @@
             }
         } } catch (e) {} })();
     </script>
-    <link rel="stylesheet" href="./css/style.css?v=20261029q">
+    <link rel="stylesheet" href="./css/style.css?v=20261211a">
 </head>
 
 <body class="font-sans antialiased flex justify-center h-[100dvh] w-full overflow-hidden bg-black text-[var(--text-main)]">
@@ -195,45 +195,119 @@
     <div id="modal-login" class="fixed inset-0 z-[300] bg-[var(--bg-base)] flex items-center justify-center p-5 hidden opacity-0 transition-all duration-300">
         <div class="glass-panel w-full max-w-sm shadow-2xl flex flex-col max-h-[95vh] overflow-y-auto no-scrollbar relative overflow-hidden rounded-[28px]">
             <div class="relative h-[132px] shrink-0 overflow-hidden">
-                <img src="assets/hero-landscape.svg" alt="" class="absolute inset-0 w-full h-full object-cover">
-                <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(10,15,22,.18) 0%, rgba(10,15,22,.55) 100%);"></div>
+                <canvas id="auth-waves" class="absolute inset-0 w-full h-full"></canvas>
+                <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(10,15,22,.10) 0%, rgba(10,15,22,.38) 100%);"></div>
                 <div class="absolute inset-x-0 bottom-0 pb-3 px-7">
                     <h2 class="text-[26px] font-display font-black tracking-tight text-white leading-none" style="text-shadow: 0 2px 14px rgba(0,0,0,.45);">AuraFi<span class="text-accent">.</span></h2>
                     <p class="text-[10px] text-white/85 mt-1.5 font-semibold tracking-wide">Catatan keuanganmu, dijaga Hachi setiap hari.</p>
                 </div>
+                <img id="auth-headicon" data-hud="mail" alt="" class="absolute right-4 bottom-1 h-[76px] w-auto" style="filter: drop-shadow(0 4px 10px rgba(0,0,0,.5)); transition: transform .5s cubic-bezier(.3,1.4,.4,1);">
                 <div class="absolute inset-x-0 bottom-0 flex h-[5px]">
                     <div class="flex-1" style="background:#e08a4c;"></div>
                     <div class="flex-1" style="background:#a3b86b;"></div>
                     <div class="flex-1" style="background:#7fb2d9;"></div>
                 </div>
             </div>
-            <div class="p-7 pt-6 flex flex-col items-center w-full">
-                <p class="text-xs text-[var(--text-muted)] mb-6 leading-relaxed text-center">Masuk untuk melanjutkan ke dasbor keuanganmu. Sesi tersimpan aman di perangkat ini.</p>
-                <div class="space-y-3 w-full mb-6">
-                    <input type="email" id="login-email" class="v-input w-full rounded-2xl p-4 text-sm outline-none" placeholder="Email Terdaftar">
-                    <input type="password" id="login-pass" class="v-input w-full rounded-2xl p-4 text-sm outline-none" placeholder="Kata Sandi">
-                    <div class="flex justify-end">
-                        <button type="button" onclick="window.forgotPassword()" class="text-[11px] font-semibold text-accent hover:underline active:scale-95 transition">Lupa kata sandi?</button>
+            <div class="relative">
+                <div id="auth-curtain" aria-hidden="true"></div>
+
+                <div id="auth-panel-masuk" class="auth-panel p-7 pt-6 flex flex-col items-center w-full">
+                    <p class="auth-sweep text-xs text-[var(--text-muted)] mb-6 leading-relaxed text-center">Masuk untuk melanjutkan ke dasbor keuanganmu. Sesi tersimpan aman di perangkat ini.</p>
+                    <div class="space-y-3 w-full mb-6">
+                        <div class="auth-field auth-sweep" style="--d:.05s">
+                            <input type="email" id="login-email" class="v-input w-full rounded-2xl outline-none" placeholder=" " autocomplete="email">
+                            <label for="login-email">Email Terdaftar</label>
+                        </div>
+                        <div class="auth-field auth-sweep" style="--d:.12s">
+                            <input type="password" id="login-pass" class="v-input w-full rounded-2xl outline-none" placeholder=" " autocomplete="current-password">
+                            <label for="login-pass">Kata Sandi</label>
+                            <button type="button" class="auth-eye" data-eye="login-pass" aria-label="Lihat kata sandi"><img data-hud="eye" alt=""></button>
+                        </div>
+                        <div class="flex justify-end auth-sweep" style="--d:.18s">
+                            <button type="button" onclick="window.showAuthPanel('lupa')" class="text-[11px] font-semibold text-accent hover:underline active:scale-95 transition">Lupa kata sandi?</button>
+                        </div>
+                        <button onclick="window.loginWithEmail()" class="auth-sweep w-full py-4 rounded-2xl bg-accent text-[var(--invert-contrast)] font-bold text-sm shadow-[0_0_20px_var(--accent-glow)] hover:opacity-90 transition active:scale-95 flex items-center justify-center gap-2" style="--d:.24s">
+                            <img data-hud="mail" alt="" class="auth-icimg"> Masuk via Email
+                        </button>
                     </div>
-                    <button onclick="window.loginWithEmail()" class="w-full py-4 rounded-2xl bg-accent text-[var(--invert-contrast)] font-bold text-sm shadow-[0_0_20px_var(--accent-glow)] hover:opacity-90 transition active:scale-95 flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-envelope"></i> Masuk via Email
+                    <div class="flex items-center gap-3 w-full mb-6 auth-sweep" style="--d:.3s">
+                        <div class="h-px bg-[var(--border-glass)] flex-1"></div>
+                        <span class="text-[9px] text-[var(--text-muted)] uppercase font-bold tracking-widest">ATAU</span>
+                        <div class="h-px bg-[var(--border-glass)] flex-1"></div>
+                    </div>
+                    <button onclick="window.showAuthPanel('daftar')" class="auth-sweep w-full py-4 rounded-2xl bg-white/10 text-white font-bold text-sm shadow-xl flex items-center justify-center gap-3 hover:bg-white/20 transition active:scale-95" style="--d:.36s">
+                        <img data-hud="plus" alt="" class="auth-icimg">
+                        Buat Akun Baru
                     </button>
+                    <p id="login-error" class="hidden mt-4 w-full rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-left text-[11px] font-semibold leading-relaxed text-red-300"></p>
                 </div>
-                <div class="flex items-center gap-3 w-full mb-6">
-                    <div class="h-px bg-[var(--border-glass)] flex-1"></div>
-                    <span class="text-[9px] text-[var(--text-muted)] uppercase font-bold tracking-widest">ATAU</span>
-                    <div class="h-px bg-[var(--border-glass)] flex-1"></div>
+
+                <div id="auth-panel-daftar" class="auth-panel p-7 pt-6 w-full hidden">
+                    <button type="button" onclick="window.showAuthPanel('masuk')" class="auth-back auth-sweep"><img data-hud="back" alt=""> Kembali masuk</button>
+                    <h3 class="auth-sweep text-lg font-bold font-display text-white mt-3" style="--d:.05s">Buat <span class="text-accent">akun</span> AuraFi</h3>
+                    <p class="auth-sweep text-xs text-[var(--text-muted)] mt-1.5 mb-5 leading-relaxed" style="--d:.1s">Satu akun untuk buku kasmu. Sesudah mendaftar, kami kirim tautan konfirmasi ke emailmu.</p>
+                    <div class="space-y-3 w-full">
+                        <div class="auth-field auth-sweep" style="--d:.15s">
+                            <input type="text" id="reg-name" class="v-input w-full rounded-2xl outline-none" placeholder=" " autocomplete="name">
+                            <label for="reg-name">Nama Lengkap</label>
+                        </div>
+                        <div class="auth-field auth-sweep" style="--d:.2s">
+                            <input type="email" id="reg-email" class="v-input w-full rounded-2xl outline-none" placeholder=" " autocomplete="email">
+                            <label for="reg-email">Email</label>
+                        </div>
+                        <div class="auth-field auth-sweep" style="--d:.25s">
+                            <input type="password" id="reg-pass" class="v-input w-full rounded-2xl outline-none" placeholder=" " autocomplete="new-password">
+                            <label for="reg-pass">Buat Kata Sandi</label>
+                            <button type="button" class="auth-eye" data-eye="reg-pass" aria-label="Lihat kata sandi"><img data-hud="eye" alt=""></button>
+                        </div>
+                        <div class="auth-sweep" style="--d:.28s">
+                            <div class="flex gap-1.5">
+                                <span class="auth-meter"></span><span class="auth-meter"></span><span class="auth-meter"></span><span class="auth-meter"></span>
+                            </div>
+                            <p id="reg-strength" class="text-[10px] text-[var(--text-muted)] font-semibold text-right mt-1">Kekuatan kata sandi</p>
+                        </div>
+                        <div class="auth-field auth-sweep" style="--d:.31s">
+                            <input type="password" id="reg-pass2" class="v-input w-full rounded-2xl outline-none" placeholder=" " autocomplete="new-password">
+                            <label for="reg-pass2">Ulangi Kata Sandi</label>
+                            <button type="button" class="auth-eye" data-eye="reg-pass2" aria-label="Lihat kata sandi"><img data-hud="eye" alt=""></button>
+                        </div>
+                        <label class="auth-sweep flex items-start gap-2.5 text-[11px] text-[var(--text-muted)] leading-relaxed cursor-pointer" style="--d:.34s">
+                            <input type="checkbox" id="reg-consent" class="mt-0.5 accent-[#e08a4c]">
+                            <span>Saya setuju data keuangan saya disimpan di akun ini dan hanya saya yang bisa membukanya.</span>
+                        </label>
+                        <button onclick="window.registerWithEmail()" class="auth-sweep w-full py-4 rounded-2xl bg-accent text-[var(--invert-contrast)] font-bold text-sm shadow-[0_0_20px_var(--accent-glow)] hover:opacity-90 transition active:scale-95" style="--d:.37s">Buat Akunku</button>
+                        <p id="reg-error" class="hidden w-full rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-left text-[11px] font-semibold leading-relaxed text-red-300"></p>
+                    </div>
                 </div>
-                <button onclick="window.registerWithEmail()" class="w-full py-4 rounded-2xl bg-white/10 text-white font-bold text-sm shadow-xl flex items-center justify-center gap-3 hover:bg-white/20 transition active:scale-95">
-                    <i class="fa-solid fa-user-plus"></i>
-                    Buat Akun Baru
-                </button>
-                <p id="login-error" class="hidden mt-4 w-full rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-left text-[11px] font-semibold leading-relaxed text-red-300"></p>
-                <div class="flex w-full h-[3px] rounded-full overflow-hidden mt-7 opacity-70">
-                    <div class="flex-1" style="background:#e08a4c;"></div>
-                    <div class="flex-1" style="background:#a3b86b;"></div>
-                    <div class="flex-1" style="background:#7fb2d9;"></div>
+
+                <div id="auth-panel-lupa" class="auth-panel p-7 pt-6 w-full hidden">
+                    <button type="button" onclick="window.showAuthPanel('masuk')" class="auth-back auth-sweep"><img data-hud="back" alt=""> Kembali masuk</button>
+                    <h3 class="auth-sweep text-lg font-bold font-display text-white mt-3" style="--d:.05s">Lupa <span class="text-accent">kata sandi?</span></h3>
+                    <p class="auth-sweep text-xs text-[var(--text-muted)] mt-1.5 mb-5 leading-relaxed" style="--d:.1s">Tidak apa-apa. Masukkan email terdaftarmu, kami kirim tautan untuk membuat kata sandi baru.</p>
+                    <div class="space-y-3 w-full">
+                        <div class="auth-field auth-sweep" style="--d:.15s">
+                            <input type="email" id="forgot-email" class="v-input w-full rounded-2xl outline-none" placeholder=" " autocomplete="email">
+                            <label for="forgot-email">Email Terdaftar</label>
+                        </div>
+                        <button onclick="window.forgotPassword()" class="auth-sweep w-full py-4 rounded-2xl bg-accent text-[var(--invert-contrast)] font-bold text-sm shadow-[0_0_20px_var(--accent-glow)] hover:opacity-90 transition active:scale-95 flex items-center justify-center gap-2" style="--d:.2s">
+                            <img data-hud="key" alt="" class="auth-icimg"> Kirim Tautan Atur Ulang
+                        </button>
+                        <p id="forgot-error" class="hidden w-full rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-left text-[11px] font-semibold leading-relaxed text-red-300"></p>
+                    </div>
                 </div>
+
+                <div id="auth-panel-sukses" class="auth-panel p-7 pt-8 w-full hidden text-center">
+                    <img data-hud="check" alt="" class="auth-sweep mx-auto h-[88px] w-auto" style="filter: drop-shadow(0 6px 14px rgba(0,0,0,.45));">
+                    <h3 id="auth-sukses-title" class="auth-sweep text-lg font-bold font-display text-white mt-4" style="--d:.08s">Berhasil</h3>
+                    <p id="auth-sukses-msg" class="auth-sweep text-xs text-[var(--text-muted)] mt-2 leading-relaxed" style="--d:.14s"></p>
+                    <button id="auth-resend" type="button" onclick="window.resendAuthEmail()" class="auth-sweep hidden mt-5 text-[11px] font-semibold text-accent hover:underline active:scale-95 transition" style="--d:.2s">Kirim ulang email</button>
+                    <button onclick="window.showAuthPanel('masuk')" class="auth-sweep w-full mt-4 py-4 rounded-2xl bg-accent text-[var(--invert-contrast)] font-bold text-sm shadow-[0_0_20px_var(--accent-glow)] hover:opacity-90 transition active:scale-95" style="--d:.24s">Kembali ke Menu Masuk</button>
+                </div>
+            </div>
+            <div class="flex w-full h-[3px] overflow-hidden opacity-70 shrink-0">
+                <div class="flex-1" style="background:#e08a4c;"></div>
+                <div class="flex-1" style="background:#a3b86b;"></div>
+                <div class="flex-1" style="background:#7fb2d9;"></div>
             </div>
         </div>
     </div>

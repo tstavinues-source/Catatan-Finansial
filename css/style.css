@@ -966,3 +966,43 @@ html[data-skin="brutal"] [data-ikon] > img.ikon-tema-img {
     width: 30px; height: 30px; border-radius: 999px; flex-shrink: 0;
     display: flex; align-items: center; justify-content: center; font-size: 11px;
 }
+
+/* ===== Menu masuk / buat akun / lupa kata sandi (ikon HUD, gelombang hero) ===== */
+.auth-field { position: relative; }
+.auth-field input { padding: 1.3rem 3rem 0.55rem 1rem; font-size: 0.875rem; }
+.auth-field label {
+    position: absolute; left: 1rem; top: 50%; transform: translateY(-50%);
+    font-size: 0.875rem; color: var(--text-muted); pointer-events: none;
+    transition: all .22s ease; white-space: nowrap;
+}
+.auth-field input:focus + label,
+.auth-field input:not(:placeholder-shown) + label {
+    top: 0.62rem; transform: none; font-size: 0.6rem; font-weight: 800;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--accent-primary, #e08a4c);
+}
+.auth-eye {
+    position: absolute; right: 0.55rem; top: 50%; transform: translateY(-50%);
+    padding: 0.3rem; background: none; border: none; cursor: pointer;
+}
+.auth-eye img { height: 34px; width: auto; display: block; }
+.auth-icimg { height: 27px; width: auto; display: block; }
+.auth-back {
+    display: inline-flex; align-items: center; gap: 0.4rem; background: none; border: none;
+    color: var(--text-muted); font-size: 0.75rem; font-weight: 700; cursor: pointer; padding: 0;
+}
+.auth-back img { height: 19px; width: auto; display: block; }
+.auth-meter { flex: 1; height: 4px; border-radius: 99px; background: rgba(255,255,255,.12); transition: background .3s; }
+#auth-curtain {
+    position: absolute; inset: -12% -30%; z-index: 5; pointer-events: none; opacity: 0;
+    background: linear-gradient(105deg, transparent 30%, rgba(224,138,76,.55) 46%, rgba(255,255,255,.35) 52%, rgba(127,178,217,.5) 60%, transparent 74%);
+    transform: translateX(-70%) skewX(-12deg);
+}
+#auth-curtain.sweep { animation: auth-curtain-sweep .65s ease forwards; }
+@keyframes auth-curtain-sweep {
+    0% { opacity: 0; transform: translateX(-70%) skewX(-12deg); }
+    25% { opacity: 1; }
+    100% { opacity: 0; transform: translateX(70%) skewX(-12deg); }
+}
+.auth-panel .auth-sweep { opacity: 0; transform: translateX(14px); }
+.auth-panel.on .auth-sweep { animation: auth-sweep-in .45s cubic-bezier(.2,.8,.3,1) forwards; animation-delay: var(--d, 0s); }
+@keyframes auth-sweep-in { to { opacity: 1; transform: none; } }

@@ -616,10 +616,15 @@ export const SupabaseService = {
         if (error) fail(error, 'Login gagal');
         return data;
     },
-    registerWithEmail: async function (email, password) {
-        const { data, error } = await sb.auth.signUp({ email, password });
+    registerWithEmail: async function (email, password, nama) {
+        const opts = nama ? { data: { full_name: nama } } : undefined;
+        const { data, error } = await sb.auth.signUp({ email, password, options: opts });
         if (error) fail(error, 'Pendaftaran gagal');
         return data;
+    },
+    resendConfirmation: async function (email) {
+        const { error } = await sb.auth.resend({ type: 'signup', email });
+        if (error) fail(error, 'Gagal mengirim ulang konfirmasi');
     },
     resetPassword: async function (email) {
         const { error } = await sb.auth.resetPasswordForEmail(email, {
