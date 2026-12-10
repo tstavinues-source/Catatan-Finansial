@@ -18,7 +18,7 @@
  */
 
 import { AuraState } from '../core/state.js';
-import { FirebaseService } from '../services/firebase.js';
+import { SupabaseService } from '../services/supabase.js';
 
 export const KELOMPOK_BAWAAN = ['Pribadi', 'Kewajiban', 'Kewajiban Terpisah', 'Pemasukan', 'Penyesuaian'];
 
@@ -115,7 +115,7 @@ window.tambahKelompokKustom = async function() {
         return;
     }
     try {
-        await FirebaseService.updateSettings({ customKelompok: [...list, nama] });
+        await SupabaseService.updateSettings({ customKelompok: [...list, nama] });
         if (input) input.value = '';
         window.renderKelompokKustomPengaturan();
         window.refreshKelompokSelects();
@@ -128,7 +128,7 @@ window.tambahKelompokKustom = async function() {
 window.hapusKelompokKustom = async function(nama) {
     const list = getCustomKelompok().filter(x => x !== nama);
     try {
-        await FirebaseService.updateSettings({ customKelompok: list });
+        await SupabaseService.updateSettings({ customKelompok: list });
         window.renderKelompokKustomPengaturan();
         window.refreshKelompokSelects();
         if (window.showToast) window.showToast(`Kelompok "${nama}" dihapus. Transaksi lama tidak berubah.`);

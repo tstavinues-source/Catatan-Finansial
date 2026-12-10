@@ -170,17 +170,28 @@ export async function decryptStoredApiKey(stored, uid, saltB64, isValidPlain) {
     if (!stored || typeof stored !== 'string' || !uid) return null;
     const valid = typeof isValidPlain === 'function' ? isValidPlain : (p) => !!p;
 
-    if (isCurrentFormatEntry(stored)) {
-        const plain = await decryptV2(stored, uid, saltB64);
-        return plain && valid(plain) ? { plain, format: 'v2' } : null;
+    // Migrasi backend Firebase -> Supabase mengganti UID pengguna.
+    // Kunci yang terenkripsi dengan UID Firebase lama dicoba juga dengan
+    // UID warisan itu (AuraState.user.legacyUid, dari books.legacy_uid);
+    // migrateStoredKeys menulis ulang hasil baca ke format v2 dengan UID
+    // Supabase yang sekarang, jadi cadangan ini menyusut sendiri.
+    const candidates = [uid];
+    try {
+        const legacyUid = (typeof window !== 'undefined' && window.AuraState && window.AuraState.user && window.AuraState.user.legacyUid) || null;
+        if (legacyUid && legacyUid !== uid) candidates.push(legacyUid);
+    } catch (e) { /* tanpa cadangan */ }
+
+    for (const candidate of candidates) {
+        if (isCurrentFormatEntry(stored)) {
+            const plain = await decryptV2(stored, candidate, saltB64);
+            if (plain && valid(plain)) return { plain, format: 'v2' };
+            continue;
+        }
+        const aesPlain = EncryptionService.decryptApiKey(stored, candidate);
+        if (aesPlain && valid(aesPlain)) return { plain: aesPlain, format: 'aes' };
+        const legacyPlain = legacyDecode(stored, candidate);
+        if (legacyPlain && valid(legacyPlain)) return { plain: legacyPlain, format: 'legacy' };
     }
-
-    const aesPlain = EncryptionService.decryptApiKey(stored, uid);
-    if (aesPlain && valid(aesPlain)) return { plain: aesPlain, format: 'aes' };
-
-    const legacyPlain = legacyDecode(stored, uid);
-    if (legacyPlain && valid(legacyPlain)) return { plain: legacyPlain, format: 'legacy' };
-
     return null;
 }
 

@@ -7,6 +7,7 @@
 import { DEFAULT_SYSTEM_CATEGORIES } from '../config/categories.js';
 import { AuraState } from '../core/state.js';
 import { AuraUtils } from '../core/utils.js';
+import { SupabaseService } from '../services/supabase.js';
 import { Logger } from '../core/logger.js';
 
 /**
@@ -205,21 +206,12 @@ export const CategoryManager = {
             if (!AuraState.data.settings) AuraState.data.settings = {};
             AuraState.data.settings.customCategories = customCats;
             
-            // 2. Tanamkan ke Database Cloud Firebase secara diam-diam (Silent Sync)
+            // 2. Tanamkan ke Supabase secara diam-diam (Silent Sync)
             try {
-                const { ref, update } = await import("https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js");
-                const { APP_CONFIG } = await import("../config/constants.js");
-                
-                if (AuraState.user.uid && AuraState.instances.db) {
-                    // PERBAIKAN: path disamakan ke settings/customCategories (sebelumnya settings/categories,
-                    // sebuah node terpisah yang tidak pernah dibaca oleh modul manapun yang lain).
-                    const dbPath = `${APP_CONFIG.LEDGER_NODE}/${AuraState.user.uid}/settings/customCategories`;
-                    await update(ref(AuraState.instances.db, dbPath), customCats);
-                    
-                    // Perbarui tampilan Dropdown di seluruh layar
-                    this.renderDropdowns();
-                    Logger.success('AutoLearn', 'Kategori baru berhasil dipelajari dan diamankan ke Firebase.');
-                }
+                await SupabaseService.saveCustomCategories(customCats);
+                // Perbarui tampilan Dropdown di seluruh layar
+                this.renderDropdowns();
+                Logger.success('AutoLearn', 'Kategori baru berhasil dipelajari dan diamankan ke Supabase.');
             } catch(e) {
                 console.error("[AuraFi Auto-Learn] Gagal sinkronisasi kategori baru:", e);
             }

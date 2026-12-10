@@ -329,7 +329,7 @@ window.AuraTour = Tur;
 // ===== Formulir Sambutan: pengisian profil saat pertama kali masuk =====
 // Ditampilkan SEBELUM tur bila settings.profile.fullName masih kosong
 // (akun baru). Isinya persis kolom Profil Pengguna di Pengaturan dan
-// disimpan ke tempat yang sama (settings.profile lewat FirebaseService).
+// disimpan ke tempat yang sama (settings.profile lewat SupabaseService).
 
 function profilSudahDiisi() {
     try {
@@ -413,11 +413,11 @@ const FormulirSambutan = {
         tombol.disabled = true;
         tombol.textContent = 'Menyimpan…';
         try {
-            if (!window.FirebaseService || typeof window.FirebaseService.updateSettings !== 'function') {
+            if (!window.SupabaseService || typeof window.SupabaseService.updateSettings !== 'function') {
                 throw new Error('layanan belum siap');
             }
             const persetujuan = { privacyVersion: '2026-10-31', termsVersion: '2026-10-31', agreedAt: new Date().toISOString() };
-            await window.FirebaseService.updateSettings({
+            await window.SupabaseService.updateSettings({
                 profile: { fullName: nama, nickname: panggil, country: negara, defaultCurrency: matauang },
                 legalConsent: persetujuan
             });

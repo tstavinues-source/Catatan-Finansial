@@ -1,45 +1,26 @@
 {
   "project_info": {
-    "project_number": "732120986243",
-    "firebase_url": "https://agrivision-574be-default-rtdb.firebaseio.com",
-    "project_id": "agrivision-574be",
-    "storage_bucket": "agrivision-574be.firebasestorage.app"
+    "project_number": "173178704676",
+    "project_id": "aurafi-push",
+    "storage_bucket": "aurafi-push.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:732120986243:android:ce7da370da668bcd92a1b6",
+        "mobilesdk_app_id": "1:173178704676:android:4aa83ca0c1956df8b399b1",
         "android_client_info": {
           "package_name": "id.my.aurafinance"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "732120986243-imakp75je8o6dvg1qi7f9nsgm9mh4hqj.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "id.my.aurafinance",
-            "certificate_hash": "60ac8fd6eb7bedbbe434c57b20fa2db4080180ba"
-          }
-        },
-        {
-          "client_id": "732120986243-0g0ajoa934hj8aa3bqu1sutnub36u9uj.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBAX2oKT-qpPtwKF5ervKwtjnqcuRN5xV8"
+          "current_key": "AIzaSyCLuhguErerk__fPfpSNVWJLS7xZn6H634"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "732120986243-0g0ajoa934hj8aa3bqu1sutnub36u9uj.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }

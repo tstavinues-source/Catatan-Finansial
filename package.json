@@ -1,6 +1,5 @@
 {
   "dependencies": {
-    "@capacitor-firebase/authentication": "^8.5.2",
     "@capacitor/android": "^8.5.3",
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.5.3",
@@ -9,7 +8,7 @@
     "@capacitor/push-notifications": "^8.1.3",
     "@capacitor/share": "^8.0.3"
   },
-  "description": "AuraFi — aplikasi keuangan pribadi (web + pembungkus Android via Capacitor)",
+  "description": "AuraFi \u2014 aplikasi keuangan pribadi (web + pembungkus Android via Capacitor)",
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
     "@capacitor/cli": "^8.5.3"

@@ -3,22 +3,19 @@
  * Menyimpan parameter tetap agar mudah dikelola dalam satu file.
  */
 
-export const FIREBASE_CONFIG = {
-    apiKey: "AIzaSyDuGNM793lZOUJEX_LAEaxCipFOw6TT35E",
-    authDomain: "agrivision-574be.firebaseapp.com",
-    databaseURL: "https://agrivision-574be-default-rtdb.firebaseio.com",
-    projectId: "agrivision-574be",
-    storageBucket: "agrivision-574be.firebasestorage.app",
-    messagingSenderId: "732120986243",
-    appId: "1:732120986243:web:d025c9a2908b1ca892a1b6"
+// Supabase (backend AuraFi sejak migrasi 10 Des 2026). Kunci anon bersifat
+// publik dan aman ada di aplikasi: akses data dijaga Row Level Security
+// Postgres per pemilik buku. Kunci service_role TIDAK pernah masuk aplikasi.
+export const SUPABASE_CONFIG = {
+    url: "https://lxblqpbsfspecititaki.supabase.co",
+    anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx4YmxxcGJzZnNwZWNpdGl0YWtpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4OTIxNjgsImV4cCI6MjExMjQ2ODE2OH0.Oq1Zg15M2VcPLaFpxhwM3xnzt8nh2jZvmjU0hfms6bM"
 };
 
 export const APP_CONFIG = {
-    LEDGER_NODE: 'aurafi_ledger',
-    VERSION: '3.2.14',
+    VERSION: '3.3.0',
     DEFAULT_CURRENCY: 'JPY',
     DEFAULT_THEME: 'midnight',
-    THROTTLE_MS: 300,        
-    MAX_RETRY_AI: 3,         
-    CACHE_TTL_MS: 60000      
+    THROTTLE_MS: 300,
+    MAX_RETRY_AI: 3,
+    CACHE_TTL_MS: 60000
 };

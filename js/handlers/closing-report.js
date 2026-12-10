@@ -333,7 +333,7 @@ ATURAN: 3 paragraf narasi yang elegan, analitis, blak-blakan; bahas rasio pengel
     const rep = current.rep;
     try {
       const lines = (current.insights || []).map((i) => "- " + i.text).join("\n");
-      await window.FirebaseService.saveArchive({
+      await window.SupabaseService.saveArchive({
         name: current.name,
         startDate: new Date(rep.start).toISOString(),
         endDate: new Date(rep.end).toISOString(),
@@ -584,8 +584,8 @@ ATURAN: 3 paragraf narasi yang elegan, analitis, blak-blakan; bahas rasio pengel
     const end = localTs(last) - 1;
     const rep = computeReport(start, end);
     const finish = (saved) => {
-      if (typeof FirebaseService !== "undefined" && FirebaseService.updateSettings) {
-        FirebaseService.updateSettings({ lastAutoReportAnchor: last }).catch(() => {});
+      if (typeof SupabaseService !== "undefined" && SupabaseService.updateSettings) {
+        SupabaseService.updateSettings({ lastAutoReportAnchor: last }).catch(() => {});
       }
       if (saved && window.showToast) {
         window.showToast("Siklus baru mulai — laporan tutup buku siklus lalu tersimpan di Brankas Arsip.");
@@ -598,8 +598,8 @@ ATURAN: 3 paragraf narasi yang elegan, analitis, blak-blakan; bahas rasio pengel
     const hasPrev = prev.income > 0 || prev.expense > 0;
     const insights = buildInsights(rep, hasPrev ? prev : null);
     const lines = insights.map((i) => "- " + i.text).join("\n");
-    if (typeof FirebaseService !== "undefined" && FirebaseService.saveArchive) {
-      FirebaseService.saveArchive({
+    if (typeof SupabaseService !== "undefined" && SupabaseService.saveArchive) {
+      SupabaseService.saveArchive({
         name: "Siklus " + prevAnchor,
         startDate: new Date(start).toISOString(),
         endDate: new Date(end).toISOString(),

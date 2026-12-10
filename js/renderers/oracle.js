@@ -5,7 +5,7 @@
 
 import { AuraState } from '../core/state.js';
 import { AuraUtils } from '../core/utils.js';
-import { FirebaseService } from '../services/firebase.js';
+import { SupabaseService } from '../services/supabase.js';
 import { CategoryManager } from '../modules/categories.js';
 import { MemoryService, FinancialSummaryService } from '../services/memory.js';
 
@@ -40,7 +40,7 @@ window.processOracleChat = async function(text, base64Img = null) {
     
     if (typeof window.setProcessingStatus === 'function') window.setProcessingStatus(true);
 
-    FirebaseService.pushOracleChat({ 
+    SupabaseService.pushOracleChat({ 
         role: 'user', text: sanitizedUiText, timestamp: new Date().toISOString() 
     }).catch(e => console.warn("Sinkronisasi chat tertunda"));
 
@@ -164,7 +164,7 @@ JSON MURNI TANPA TAG:
                         
                         window.AuraAlert.confirm(summaryMsg, async () => {
                             try {
-                                await FirebaseService.saveTransaction(newTrxData, true);
+                                await SupabaseService.saveTransaction(newTrxData, true);
                                 if (window.showToast) window.showToast("Transaksi baru dari Oracle berhasil disimpan.");
                             } catch(e) {
                                 if (window.showToast) window.showToast("Gagal menyimpan transaksi baru dari Oracle.", true);
@@ -199,7 +199,7 @@ JSON MURNI TANPA TAG:
                         window.AuraAlert.confirm(summaryMsg, async () => {
                             try {
                                 if (resJson.action === 'moveToTrash') {
-                                    await FirebaseService.moveToTrash(resJson.target_id);
+                                    await SupabaseService.moveToTrash(resJson.target_id);
                                 } else if (resJson.action === 'update_transaction') {
                                     const updates = {};
                                     if (resJson.update_fields) {
@@ -208,7 +208,7 @@ JSON MURNI TANPA TAG:
                                         if (resJson.update_fields.tipe) updates.tipe = resJson.update_fields.tipe;
                                         if (resJson.update_fields.nominal !== undefined) updates.nominal = resJson.update_fields.nominal;
                                     }
-                                    await FirebaseService.updateTransaction(targetTrx.id, updates);
+                                    await SupabaseService.updateTransaction(targetTrx.id, updates);
                                 } else if (resJson.action === 'add_item' && resJson.new_items) {
                                     const sanItems = AuraUtils.sanitizeItemsArray(resJson.new_items, targetTrx.metode_pembayaran, new Date().toISOString());
                                     const finalItems = (targetTrx.items || []).concat(sanItems);
@@ -216,7 +216,7 @@ JSON MURNI TANPA TAG:
                                     for (let j = 0; j < finalItems.length; j++) sum += (finalItems[j].harga * (finalItems[j].qty || 1));
                                     const upd = { items: finalItems, nominal: sum };
                                     if (!targetTrx.isCustomDescription) upd.description = `[Koreksi Automatis] Transaksi disuntik AI. Total: ${AuraUtils.formatCurrency(sum)}`;
-                                    await FirebaseService.updateTransaction(targetTrx.id, upd);
+                                    await SupabaseService.updateTransaction(targetTrx.id, upd);
                                 } else if (resJson.action === 'edit_item' && resJson.target_item_id && resJson.new_items && resJson.new_items.length > 0) {
                                     const newEditData = resJson.new_items[0];
                                     const finalItems = (targetTrx.items || []).map(it => {
@@ -235,17 +235,17 @@ JSON MURNI TANPA TAG:
                                     for (let j = 0; j < finalItems.length; j++) sum += (finalItems[j].harga * (finalItems[j].qty || 1));
                                     const upd = { items: finalItems, nominal: sum };
                                     if (!targetTrx.isCustomDescription) upd.description = `[Koreksi Automatis] Parameter item diubah AI. Total: ${AuraUtils.formatCurrency(sum)}`;
-                                    await FirebaseService.updateTransaction(targetTrx.id, upd);
+                                    await SupabaseService.updateTransaction(targetTrx.id, upd);
                                 } else if (resJson.action === 'delete_item' && resJson.target_item_id) {
                                     const finalItems = (targetTrx.items || []).filter(it => it.itemId !== resJson.target_item_id);
                                     if (finalItems.length === 0) { 
-                                        await FirebaseService.moveToTrash(targetTrx.id);
+                                        await SupabaseService.moveToTrash(targetTrx.id);
                                     } else {
                                         let sum = 0;
                                         for (let j = 0; j < finalItems.length; j++) sum += (finalItems[j].harga * (finalItems[j].qty || 1));
                                         const upd = { items: finalItems, nominal: sum };
                                         if (!targetTrx.isCustomDescription) upd.description = `[Koreksi Automatis] Item digugurkan AI. Total: ${AuraUtils.formatCurrency(sum)}`;
-                                        await FirebaseService.updateTransaction(targetTrx.id, upd);
+                                        await SupabaseService.updateTransaction(targetTrx.id, upd);
                                     }
                                 }
                                 if (window.showToast) window.showToast("Perubahan dari Oracle berhasil diterapkan.");
@@ -267,7 +267,7 @@ JSON MURNI TANPA TAG:
         });
         window.renderOracleChats();
 
-        FirebaseService.pushOracleChat({ 
+        SupabaseService.pushOracleChat({ 
             role: 'ai', text: escapedReply, timestamp: new Date().toISOString() 
         }).catch(e => console.warn(e));
 
@@ -279,7 +279,7 @@ JSON MURNI TANPA TAG:
         });
         window.renderOracleChats();
         
-        FirebaseService.pushOracleChat({ 
+        SupabaseService.pushOracleChat({ 
             role: 'ai', text: errMsg, timestamp: new Date().toISOString() 
         }).catch(e => console.warn(e));
         

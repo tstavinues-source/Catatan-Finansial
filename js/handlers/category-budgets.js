@@ -43,7 +43,7 @@ import { AuraState } from '../core/state.js';
 import { AuraUtils } from '../core/utils.js';
 import { Logger } from '../core/logger.js';
 import { CategoryManager } from '../modules/categories.js';
-import { FirebaseService } from '../services/firebase.js';
+import { SupabaseService } from '../services/supabase.js';
 
 const OPSI_BAWAAN = { alert80: true, alert100: true, hanyaPribadi: true, proyeksi: true };
 
@@ -337,8 +337,8 @@ window.renderCategoryBudgets = function () {
 function simpanAnggaran(patch) {
     if (!AuraState.data.settings) AuraState.data.settings = {};
     Object.assign(AuraState.data.settings, patch);
-    if (AuraState.user?.uid && FirebaseService.updateSettings) {
-        FirebaseService.updateSettings(patch).catch(err => Logger.warn('CategoryBudgets', 'Gagal simpan anggaran kategori', err));
+    if (AuraState.user?.uid && SupabaseService.updateSettings) {
+        SupabaseService.updateSettings(patch).catch(err => Logger.warn('CategoryBudgets', 'Gagal simpan anggaran kategori', err));
     }
     if (typeof window.renderCategoryBudgets === 'function') window.renderCategoryBudgets();
     if (typeof window.debouncedCalculateAll === 'function') window.debouncedCalculateAll();

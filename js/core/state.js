@@ -21,7 +21,7 @@ export const AuraState = {
         search: '', category: 'ALL', user: 'ALL', periodMode: 'month' 
     },
     data: {
-        transactions: [], trash: [], goals: [], debts: [], groqKeys: [],
+        transactions: [], trash: [], goals: [], debts: [], wallets: {}, groqKeys: [],
         oracleChats: [], settings: {}, monthlyBudget: 100000, familyMembers: []
     },
     temp: {
@@ -30,7 +30,7 @@ export const AuraState = {
         addItemTargetTrxId: null, editRecurringTarget: null, expandedReceipts: {}, 
         budgetUpdateTimer: null, aiStaging: null, isProcessingRecurring: false 
     },
-    instances: { firebaseApp: null, db: null, auth: null, geminiEngine: null },
+    instances: { supabase: null, auth: null, geminiEngine: null },
     listeners: [] 
 };
 

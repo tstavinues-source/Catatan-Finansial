@@ -165,8 +165,8 @@ window.submitReconcile = async function() {
         if (mode === 'receh') {
             const goal = findRecehGoal();
             if (!goal) throw new Error('Kantung Receh tidak ditemukan');
-            await FirebaseService.updateGoal(goal.id, { savedAmount: (Number(goal.savedAmount) || 0) + amt });
-            await FirebaseService.saveTransaction({
+            await SupabaseService.updateGoal(goal.id, { savedAmount: (Number(goal.savedAmount) || 0) + amt });
+            await SupabaseService.saveTransaction({
                 merchantName: 'Brankas: ' + goal.name,
                 storeName: 'AuraFi Vault',
                 tanggal: today,
@@ -194,7 +194,7 @@ window.submitReconcile = async function() {
             }, false);
             if (window.showToast) window.showToast('Selisih ' + fmtJPY(amt) + ' dipindah ke Kantung Receh.');
         } else if (mode === 'tercatat') {
-            await FirebaseService.saveTransaction({
+            await SupabaseService.saveTransaction({
                 merchantName: 'TIDAK TERCATAT',
                 storeName: 'TIDAK TERCATAT',
                 tanggal: today,
@@ -223,7 +223,7 @@ window.submitReconcile = async function() {
             if (window.showToast) window.showToast('Selisih ' + fmtJPY(amt) + ' dibukukan sebagai Pengeluaran Tidak Tercatat.');
         } else {
             const isPlus = diff > 0;
-            await FirebaseService.saveTransaction({
+            await SupabaseService.saveTransaction({
                 merchantName: 'PENYESUAIAN SALDO',
                 storeName: 'PENYESUAIAN SALDO',
                 tanggal: today,
@@ -273,7 +273,7 @@ function getReminders() {
 
 async function saveReminders(list) {
     if (AuraState.data.settings) AuraState.data.settings.obligationReminders = list;
-    await FirebaseService.updateSettings({ obligationReminders: list });
+    await SupabaseService.updateSettings({ obligationReminders: list });
 }
 
 function reminderMatch(rem, range) {
@@ -301,7 +301,7 @@ window.renderObligationChecklist = function() {
         const head = '<div class="glass-panel p-4"><div class="flex justify-between items-center gap-2 mb-3"><h3 class="font-bold text-xs flex items-center gap-2"><i class="fa-solid fa-bell text-accent"></i> Pengingat Kewajiban Siklus Ini</h3>' +
             '<button onclick="window.showModal(\'modal-settings\')" class="text-[9px] font-bold px-2 py-1 rounded-full border border-[var(--border-glass)] text-[var(--text-muted)] shrink-0"><i class="fa-solid fa-gear"></i> Kelola</button></div>';
         if (reminders.length === 0) {
-            container.innerHTML = head + '<p class="text-[10px] text-[var(--text-muted)] leading-relaxed">Belum ada pengingat. Tambahkan kewajiban yang biasa dicatat manual (transfer istri, kas apato, tagihan) lewat tombol Kelola — daftar ini tersimpan di Firebase dan bisa diubah kapan pun.</p></div>';
+            container.innerHTML = head + '<p class="text-[10px] text-[var(--text-muted)] leading-relaxed">Belum ada pengingat. Tambahkan kewajiban yang biasa dicatat manual (transfer istri, kas apato, tagihan) lewat tombol Kelola — daftar ini tersimpan di Supabase dan bisa diubah kapan pun.</p></div>';
             return;
         }
         const range = AuraUtils.getPeriodRange();
@@ -339,7 +339,7 @@ window.bookReminderNow = async function(reminderId) {
     const today = todayLocalStr();
     const nowIso = new Date().toISOString();
     try {
-        await FirebaseService.saveTransaction({
+        await SupabaseService.saveTransaction({
             merchantName: rem.merchantName || String(rem.name || '').toUpperCase(),
             storeName: rem.merchantName || String(rem.name || '').toUpperCase(),
             tanggal: today,

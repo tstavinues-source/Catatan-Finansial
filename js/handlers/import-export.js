@@ -6,9 +6,8 @@
 import { AuraState } from '../core/state.js';
 import { AuraUtils } from '../core/utils.js';
 import { APP_CONFIG } from '../config/constants.js';
-import { FirebaseService } from '../services/firebase.js';
+import { SupabaseService } from '../services/supabase.js';
 import { Logger } from '../core/logger.js';
-import { push, ref } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
 // ============================================================================
 // EKSPOR DATA (DOWNLOAD CSV)
@@ -205,17 +204,17 @@ window.processFileImport = async function(event) {
                     // dipakai input manual/AI/staging) — jadi kategori dari data yang
                     // diimpor tidak pernah terdaftar di customCategories, dan dropdown
                     // kategori/ikon di Dashboard & Analytics tidak mengenalinya.
-                    // (Sengaja tidak memakai FirebaseService.saveTransaction() penuh di
+                    // (Sengaja tidak memakai SupabaseService.saveTransaction() penuh di
                     // sini agar tidak membuat satu entri audit log per baris — ringkasan
                     // "DATA.IMPORT" di bawah sudah cukup mewakili.)
-                    await FirebaseService._autoRegisterToVault(data);
+                    await SupabaseService._autoRegisterToVault(data);
                     data.nominal = Math.max(0, Number(data.nominal) || 0);
                     if (!data.createdAt) data.createdAt = new Date().toISOString();
-                    await push(ref(AuraState.instances.db, `${APP_CONFIG.LEDGER_NODE}/${AuraState.user.uid}/transactions`), data);
+                    await SupabaseService.saveTransaction(data, false, { skipAudit: true, skipVault: true });
                     importSuccessCount++;
                 }
                 
-                FirebaseService.saveAuditLog("DATA.IMPORT", `Impor massal ${importSuccessCount} transaksi dari arsip eksternal ${file.name}.`);
+                SupabaseService.saveAuditLog("DATA.IMPORT", `Impor massal ${importSuccessCount} transaksi dari arsip eksternal ${file.name}.`);
                 if (window.showToast) window.showToast(`Berhasil merestorasi ${importSuccessCount} arsip transaksi dari ${file.name}.`);
                 
                 if (typeof window.closeModal === 'function') window.closeModal('modal-import-data');

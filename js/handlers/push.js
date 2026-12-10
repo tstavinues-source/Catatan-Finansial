@@ -17,10 +17,8 @@ import { Logger } from '../core/logger.js';
 
   async function saveToken(token) {
     try {
-      if (!window.FirebaseService || typeof window.FirebaseService.updateSettings !== "function") return;
-      const map = {};
-      map[token] = { platform: "android", updatedAt: new Date().toISOString() };
-      await window.FirebaseService.updateSettings({ pushTokens: map });
+      if (!window.SupabaseService || typeof window.SupabaseService.registerDeviceToken !== "function") return;
+      await window.SupabaseService.registerDeviceToken(token, "android");
       Logger.info('Push', 'Token perangkat tersimpan.');
     } catch (e) {
       console.warn("[Push] Gagal menyimpan token:", e);

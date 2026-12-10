@@ -140,8 +140,8 @@ window.toggleTheme = function() {
     if (typeof window.applyAndSaveTheme === 'function') window.applyAndSaveTheme(accentPair[nextTheme] || 'tembaga', true);
     AuraState.system.theme = nextTheme;
     
-    if (AuraState.user.uid && window.FirebaseService) {
-        window.FirebaseService.updateSettings({ theme: nextTheme }).catch(err => {
+    if (AuraState.user.uid && window.SupabaseService) {
+        window.SupabaseService.updateSettings({ theme: nextTheme }).catch(err => {
             Logger.warn('Navigation', 'Gagal menyimpan preferensi tema ke Cloud', err);
         });
     }
@@ -198,8 +198,8 @@ window.promptCycleStartDay = function() {
         if (!AuraState.data.settings) AuraState.data.settings = {};
         AuraState.data.settings.cycleStartDay = day;
         
-        if (AuraState.user.uid && window.FirebaseService) {
-            window.FirebaseService.updateSettings({ cycleStartDay: day }).catch(err => Logger.warn('Navigation', 'Gagal simpan hari siklus', err));
+        if (AuraState.user.uid && window.SupabaseService) {
+            window.SupabaseService.updateSettings({ cycleStartDay: day }).catch(err => Logger.warn('Navigation', 'Gagal simpan hari siklus', err));
         }
         
         window.updateCycleButtonLabel();
@@ -239,8 +239,8 @@ window.startNewCycle = function() {
         AuraState.data.settings.cycleAnchors = anchors;
         AuraState.data.settings.cycleAnchorDate = str;
         
-        if (AuraState.user.uid && window.FirebaseService) {
-            window.FirebaseService.updateSettings({ cycleAnchors: anchors, cycleAnchorDate: str }).catch(err => Logger.warn('Navigation', 'Gagal simpan jangkar siklus', err));
+        if (AuraState.user.uid && window.SupabaseService) {
+            window.SupabaseService.updateSettings({ cycleAnchors: anchors, cycleAnchorDate: str }).catch(err => Logger.warn('Navigation', 'Gagal simpan jangkar siklus', err));
         }
         
         window.updateCycleButtonLabel();
@@ -304,8 +304,8 @@ window.setCurrency = function(curr) {
         }
     }
     
-    if (AuraState.user.uid && window.FirebaseService) {
-        window.FirebaseService.updateSettings({ currency: curr }).catch(err => Logger.warn('Navigation', 'Gagal menyimpan mata uang', err));
+    if (AuraState.user.uid && window.SupabaseService) {
+        window.SupabaseService.updateSettings({ currency: curr }).catch(err => Logger.warn('Navigation', 'Gagal menyimpan mata uang', err));
     }
     
     if (typeof window.perbaruiLabelSatuanInput === 'function') window.perbaruiLabelSatuanInput();
@@ -339,8 +339,8 @@ window.promptBudget = function() {
             if (!isNaN(parsedAmt) && parsedAmt >= 0) {
                 AuraState.data.monthlyBudget = parsedAmt;
                 AuraState.data.monthlyBudgetCurrency = curr;
-                if (AuraState.user.uid && window.FirebaseService) {
-                    window.FirebaseService.updateSettings({ monthlyBudget: { limit: parsedAmt, currency: curr } });
+                if (AuraState.user.uid && window.SupabaseService) {
+                    window.SupabaseService.updateSettings({ monthlyBudget: { limit: parsedAmt, currency: curr } });
                 }
                 if (typeof window.debouncedCalculateAll === 'function') window.debouncedCalculateAll();
                 if (window.showToast) window.showToast(`Limit pribadi diperbarui!`);

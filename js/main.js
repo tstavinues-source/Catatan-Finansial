@@ -58,7 +58,7 @@ window.formatAuraCurrencyCompact = function(amount) {
 };
 
 // 2. Services & Modules Imports
-import './services/firebase.js';
+import './services/supabase.js';
 import './modules/categories.js';
 import './modules/analytics.js';
 import { WalletManager } from './modules/wallets.js';
@@ -208,9 +208,9 @@ window.applyAndSaveTheme = async function(themeKey, skipSave = false) {
 
     localStorage.setItem('aurafi_active_theme', themeKey);
 
-    if (!skipSave && AuraState.user.uid && window.FirebaseService) {
+    if (!skipSave && AuraState.user.uid && window.SupabaseService) {
         try {
-            await window.FirebaseService.updateSettings({ appTheme: themeKey });
+            await window.SupabaseService.updateSettings({ appTheme: themeKey });
             if (window.showToast) window.showToast(`Tema aplikasi diubah ke ${themeKey.toUpperCase()}!`);
         } catch(e) {
             console.error("Gagal menyimpan tema:", e);
@@ -552,9 +552,9 @@ window.syncCategoriesData = async function() {
 
     if (isUpdated) {
         if (AuraState.data.settings) AuraState.data.settings.customCategories = rawCats;
-        if (window.FirebaseService) {
+        if (window.SupabaseService) {
             try {
-                await window.FirebaseService.updateSettings({ customCategories: rawCats });
+                await window.SupabaseService.updateSettings({ customCategories: rawCats });
             } catch(e) {
                 console.error("Harvester sync failed to save to Firebase:", e);
             }
@@ -1030,7 +1030,7 @@ window.saveCustomIcon = async function(iconClass) {
         customColors[iconClass] = pickedColor; 
         
         try {
-            await window.FirebaseService.updateSettings({ 
+            await window.SupabaseService.updateSettings({ 
                 customIcons: customIcons,
                 customColors: customColors
             });
@@ -1058,7 +1058,7 @@ window.deleteCustomIcon = async function(iconClass, event) {
     customIcons = customIcons.filter(i => i !== iconClass);
 
     try {
-        await window.FirebaseService.updateSettings({ customIcons: customIcons });
+        await window.SupabaseService.updateSettings({ customIcons: customIcons });
         if(AuraState.data.settings) AuraState.data.settings.customIcons = customIcons;
         if(window.showToast) window.showToast("Ikon berhasil dihapus dari menu.");
         
@@ -1089,7 +1089,7 @@ window.saveCategoryData = async function() {
     updates[`customCategories/${id}`] = payload;
 
     try {
-        await window.FirebaseService.updateSettings(updates);
+        await window.SupabaseService.updateSettings(updates);
         if(AuraState.data.settings) {
             if(!AuraState.data.settings.customCategories) AuraState.data.settings.customCategories = {};
             AuraState.data.settings.customCategories[id] = payload;
@@ -1134,7 +1134,7 @@ window.deleteCategory = async function(id) {
 
         updates[`tombstones`] = tombstones;
 
-        await window.FirebaseService.updateSettings(updates);
+        await window.SupabaseService.updateSettings(updates);
         
         if(AuraState.data.settings) {
             if(AuraState.data.settings.customCategories) {

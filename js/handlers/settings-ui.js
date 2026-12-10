@@ -8,9 +8,8 @@ import { AuraState } from '../core/state.js';
 import { AuraUtils } from '../core/utils.js';
 import { APP_CONFIG } from '../config/constants.js';
 import { DEFAULT_STAPLES_TRACKERS } from '../config/categories.js';
-import { FirebaseService } from '../services/firebase.js';
+import { SupabaseService } from '../services/supabase.js';
 import { encryptApiKeyForStorage, decryptStoredApiKey, migrateStoredKeys, generateKeySalt, isCurrentFormatEntry } from '../services/ai/key-crypto.js';
-import { get, ref, remove } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
 // ============================================================================
 // 1. PROFIL & PREFERENSI AI 
@@ -37,7 +36,7 @@ window.saveUserProfile = async function() {
     }
     
     try {
-        await FirebaseService.updateSettings({ 
+        await SupabaseService.updateSettings({ 
             profile: { 
                 fullName: name, 
                 nickname: nick, 
@@ -86,7 +85,7 @@ async function ensureAiKeySalt() {
     const existing = getAiKeySalt();
     if (existing) return existing;
     const salt = generateKeySalt();
-    await FirebaseService.updateSettings({ aiKeySalt: salt });
+    await SupabaseService.updateSettings({ aiKeySalt: salt });
     if (!AuraState.data.settings) AuraState.data.settings = {};
     AuraState.data.settings.aiKeySalt = salt;
     return salt;
@@ -126,7 +125,7 @@ window.addGroqKey = async function() {
 
         currentKeys.push(encryptedBase64);
         
-        await FirebaseService.updateSettings({ groqKeysEncrypted: currentKeys });
+        await SupabaseService.updateSettings({ groqKeysEncrypted: currentKeys });
         
         if(!AuraState.data.settings) {
             AuraState.data.settings = {};
@@ -162,7 +161,7 @@ window.removeGroqKey = async function(index) {
         const salt = await ensureAiKeySalt().catch(() => getAiKeySalt());
         let currentKeys = (await migrateStoredKeys(listedKeys, AuraState.user?.uid || null, salt, isGroqKeyPlain)).list;
 
-        await FirebaseService.updateSettings({ groqKeysEncrypted: currentKeys });
+        await SupabaseService.updateSettings({ groqKeysEncrypted: currentKeys });
         
         if(AuraState.data.settings) {
             AuraState.data.settings.groqKeysEncrypted = currentKeys;
@@ -223,7 +222,7 @@ window.renderGroqKeysUI = async function() {
                         <i class="fa-solid fa-cloud-check"></i> ${display}
                     </span>
                     <span class="text-[8px] text-[var(--text-muted)] uppercase tracking-wider mt-0.5">
-                        Pool Ke-${index + 1} • Tersinkronisasi Firebase
+                        Pool Ke-${index + 1} • Tersinkronisasi Supabase
                     </span>
                 </div>
                 <button onclick="window.removeGroqKey(${index})" class="aura-ink-danger p-2 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg active:scale-90 transition">
@@ -269,7 +268,7 @@ window.addGeminiKey = async function() {
 
         currentKeys.push(encryptedBase64);
         
-        await FirebaseService.updateSettings({ geminiKeysEncrypted: currentKeys });
+        await SupabaseService.updateSettings({ geminiKeysEncrypted: currentKeys });
         
         if(!AuraState.data.settings) {
             AuraState.data.settings = {};
@@ -306,7 +305,7 @@ window.removeGeminiKey = async function(index) {
         const salt = await ensureAiKeySalt().catch(() => getAiKeySalt());
         let currentKeys = (await migrateStoredKeys(listedKeys, AuraState.user?.uid || null, salt, isGeminiKeyPlain)).list;
 
-        await FirebaseService.updateSettings({ geminiKeysEncrypted: currentKeys });
+        await SupabaseService.updateSettings({ geminiKeysEncrypted: currentKeys });
         
         if(AuraState.data.settings) {
             AuraState.data.settings.geminiKeysEncrypted = currentKeys;
@@ -357,7 +356,7 @@ window.renderGeminiKeysUI = async function() {
                         <i class="fa-solid fa-cloud-check"></i> ${display}
                     </span>
                     <span class="text-[8px] text-[var(--text-muted)] uppercase tracking-wider mt-0.5">
-                        Pool Manual Ke-${index + 1} • Tersinkronisasi Firebase
+                        Pool Manual Ke-${index + 1} • Tersinkronisasi Supabase
                     </span>
                 </div>
                 <button onclick="window.removeGeminiKey(${index})" class="aura-ink-danger p-2 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg active:scale-90 transition">
@@ -487,7 +486,7 @@ window.addRecurringPayment = async function() {
     }
 
     try {
-        await FirebaseService.updateSettings(updates);
+        await SupabaseService.updateSettings(updates);
 
         if (editId) {
             window.cancelEditRecurringPayment();
@@ -515,7 +514,7 @@ window.removeRecurringPayment = async function(id) {
     if (!isConfirmed) return;
 
     try {
-        await remove(ref(AuraState.instances.db, `${APP_CONFIG.LEDGER_NODE}/${AuraState.user.uid}/settings/recurringPayments/${id}`));
+        await SupabaseService.deleteRecurringBill(id);
         if(window.showToast) {
             window.showToast("Tagihan dihapus.");
         }
@@ -763,7 +762,7 @@ window.saveNewTracker = async function() {
     updates[`staplesTrackers/${id}`] = { name: name, keywords: keywords };
     
     try {
-        await FirebaseService.updateSettings(updates);
+        await SupabaseService.updateSettings(updates);
         
         idInput.value = '';
         nameInput.value = '';
@@ -782,7 +781,7 @@ window.removeTracker = async function(id) {
     if (!isConfirmed) return;
 
     try {
-        await remove(ref(AuraState.instances.db, `${APP_CONFIG.LEDGER_NODE}/${AuraState.user.uid}/settings/staplesTrackers/${id}`));
+        await SupabaseService.deleteSettingsKey(`staplesTrackers/${id}`);
         window.openTrackerManager();
     } catch(e) {
         if (window.showToast) {
@@ -810,12 +809,9 @@ window.openAuditLogs = async function() {
     </div>`;
     
     try {
-        const snapshot = await get(ref(AuraState.instances.db, `${APP_CONFIG.LEDGER_NODE}/${AuraState.user.uid}/audit_logs`));
+        const logsArray = await SupabaseService.getAuditLogs();
         
-        if (snapshot.exists()) {
-            const logsArray = Object.entries(snapshot.val())
-                .map(([id, data]) => ({ id, ...data }))
-                .sort((a, b) => b.ts - a.ts);
+        if (logsArray.length) {
                 
             let logHtml = '';
             
@@ -918,8 +914,8 @@ window.processRecurringBills = async function() {
             
             try {
                 // Eksekusi potong saldo dan rekam ke database Firebase
-                if(window.FirebaseService && window.FirebaseService.saveTransaction) {
-                    await window.FirebaseService.saveTransaction(newTrx, true);
+                if(window.SupabaseService && window.SupabaseService.saveTransaction) {
+                    await window.SupabaseService.saveTransaction(newTrx, true);
                     
                     // Berikan stempel LUNAS untuk bulan ini agar tidak dipotong lagi besok
                     rp.lastExecutedMonth = dueMonthKey;
@@ -935,8 +931,8 @@ window.processRecurringBills = async function() {
     }
     
     // Simpan stempel Lunas ke Cloud
-    if (isUpdated && window.FirebaseService) {
-        await window.FirebaseService.updateSettings(updates);
+    if (isUpdated && window.SupabaseService) {
+        await window.SupabaseService.updateSettings(updates);
     }
     
     isProcessingBills = false;
@@ -977,7 +973,7 @@ async function migrateLegacyAiKeysIfNeeded() {
             settings.geminiKeysEncrypted = gemini.list;
         }
         if (Object.keys(updates).length > 0) {
-            await FirebaseService.updateSettings(updates);
+            await SupabaseService.updateSettings(updates);
         }
     } catch (e) {
         // Gagal migrasi tidak mengganggu aplikasi; dicoba lagi pada
@@ -1047,12 +1043,12 @@ window.toggleSettingsSection = function(sectionId) {
 
 
 // --- Panel konektor AI (Claude & Muse): kode koneksi bersama ---
-// Satu kode AURAFI1 yang sama untuk kedua panel; penangan di bawah dipakai
+// Satu kode AURAFI2 yang sama untuk kedua panel; penangan di bawah dipakai
 // bersama — panel Claude memakai id elemen bawaannya, panel Muse meneruskan
 // id elemennya sendiri sebagai argumen.
-window.showClaudeConnectCode = function (areaId, fieldId) {
+window.showClaudeConnectCode = async function (areaId, fieldId) {
     try {
-        const code = FirebaseService.getConnectionCode();
+        const code = await SupabaseService.getConnectionCode();
         const area = document.getElementById(areaId || 'claude-connect-area');
         const field = document.getElementById(fieldId || 'claude-connect-code');
         if (field) field.value = code;
@@ -1094,7 +1090,7 @@ window.copyAiServerAddress = async function () {
 };
 window.copyAiAuthHeader = async function (areaId, fieldId) {
     try {
-        const code = FirebaseService.getConnectionCode();
+        const code = SupabaseService.getConnectionCode();
         const field = document.getElementById(fieldId || 'claude-connect-code');
         const area = document.getElementById(areaId || 'claude-connect-area');
         if (field) field.value = code;
@@ -1117,14 +1113,14 @@ window.copyMuseInstructionPrompt = async function () {
     await copyTextWithToast(field.value, 'Prompt instruksi tersalin — tempel ke obrolan Muse tujuanmu.');
 };
 window.revokeAiAccessFlow = async function () {
-    if (!window.FirebaseService || typeof window.FirebaseService.revokeAiAccess !== 'function') {
+    if (!window.SupabaseService || typeof window.SupabaseService.revokeAiAccess !== 'function') {
         if (typeof window.showToast === 'function') window.showToast('Layanan belum siap. Coba lagi sebentar lagi.', true);
         return;
     }
     const yakin = await window.AuraConfirm('Cabut akses AI sekarang?<br><br>Semua kode koneksi yang sudah kamu buat <b>berhenti berlaku di server AI</b> — Claude dan Muse tidak bisa lagi membaca atau mencatat bukumu lewat server sampai kamu membuat kode baru dari panel ini.<br><br>Catatan jujur: kode koneksi memuat token masuk akunmu, jadi salinan kode yang terlanjur beredar masih bisa dipakai pihak teknis langsung ke basis data, melewati server. Untuk pencabutan total, ganti kata sandi akunmu (tombol &ldquo;Ganti Kata Sandi (Cabut Total)&rdquo; di panel ini).');
     if (!yakin) return;
     try {
-        await FirebaseService.revokeAiAccess();
+        await SupabaseService.revokeAiAccess();
         ['claude-connect-code', 'muse-connect-code'].forEach(function (id) {
             const f = document.getElementById(id);
             if (f) f.value = '';
@@ -1146,16 +1142,16 @@ window.revokeAiAccessFlow = async function () {
 // dikirim ke email akun yang sedang masuk. Akun Google tidak punya sandi
 // Firebase; untuk akun itu pencabutan total diatur dari Akun Google.
 window.gantiSandiUntukCabutTotal = async function () {
-    if (!window.FirebaseService || typeof window.FirebaseService.resetPassword !== 'function' || typeof window.FirebaseService.getCurrentUserEmail !== 'function') {
+    if (!window.SupabaseService || typeof window.SupabaseService.resetPassword !== 'function' || typeof window.SupabaseService.getCurrentUserEmail !== 'function') {
         if (typeof window.showToast === 'function') window.showToast('Layanan belum siap. Coba lagi sebentar lagi.', true);
         return;
     }
-    const provider = typeof FirebaseService.getCurrentProvider === 'function' ? FirebaseService.getCurrentProvider() : '';
+    const provider = typeof SupabaseService.getCurrentProvider === 'function' ? SupabaseService.getCurrentProvider() : '';
     if (provider && provider !== 'password') {
         if (typeof window.showToast === 'function') window.showToast('Akunmu masuk dengan Google, jadi tidak ada kata sandi AuraFi untuk diganti. Untuk cabut total, kelola sesi & akses akun dari pengaturan Akun Google-mu.', true);
         return;
     }
-    const email = FirebaseService.getCurrentUserEmail();
+    const email = SupabaseService.getCurrentUserEmail();
     if (!email) {
         if (typeof window.showToast === 'function') window.showToast('Email akun tidak ditemukan. Coba masuk ulang lalu ulangi.', true);
         return;
@@ -1163,7 +1159,7 @@ window.gantiSandiUntukCabutTotal = async function () {
     const yakin = await window.AuraConfirm('Ganti kata sandi untuk pencabutan total?<br><br>Tautan atur ulang sandi akan dikirim ke <b>email akunmu</b>. Sesudah kata sandi diganti, <b>semua token lama langsung mati</b> — termasuk salinan kode koneksi AI yang mungkin beredar — dan kamu perlu masuk lagi di perangkat lain. Lanjutkan?');
     if (!yakin) return;
     try {
-        await FirebaseService.resetPassword(email);
+        await SupabaseService.resetPassword(email);
         if (typeof window.showToast === 'function') window.showToast('Tautan atur ulang sandi sudah dikirim ke ' + email + '. Periksa kotak masuk atau folder spam, ya.');
     } catch (e) {
         if (typeof window.showToast === 'function') window.showToast('Gagal mengirim tautan atur ulang sandi. Periksa koneksi lalu coba lagi.', true);
@@ -1171,10 +1167,10 @@ window.gantiSandiUntukCabutTotal = async function () {
 };
 
 // Alur hapus akun & semua data (Pengaturan → Akun & Data → Hapus Akun & Semua Data).
-// Dua konfirmasi tegas, lalu FirebaseService.deleteAccountAndData: menyegarkan
+// Dua konfirmasi tegas, lalu SupabaseService.deleteAccountAndData: menyegarkan
 // sesi (akun Google), menghapus seluruh data pengguna, lalu menghapus akunnya.
 window.deleteAccountFlow = async function () {
-    if (!window.FirebaseService || typeof window.FirebaseService.deleteAccountAndData !== 'function') {
+    if (!window.SupabaseService || typeof window.SupabaseService.deleteAccountAndData !== 'function') {
         if (typeof window.showToast === 'function') window.showToast('Layanan belum siap. Coba lagi sebentar lagi.', true);
         return;
     }
@@ -1183,7 +1179,7 @@ window.deleteAccountFlow = async function () {
     const yakin2 = await window.AuraConfirm('Sekali lagi: penghapusan ini <b>tidak dapat dibatalkan</b> dan kamu akan langsung keluar. Hapus akun sekarang?');
     if (!yakin2) return;
     try {
-        await window.FirebaseService.deleteAccountAndData();
+        await window.SupabaseService.deleteAccountAndData();
         try { localStorage.clear(); } catch (e) { /* abaikan */ }
         if (typeof window.showToast === 'function') window.showToast('Akun dan datamu sudah dihapus. Sampai jumpa!');
         setTimeout(() => { try { window.location.reload(); } catch (e) { /* abaikan */ } }, 1200);
