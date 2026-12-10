@@ -4,7 +4,7 @@
  */
 import { AuraState } from '../core/state.js';
 import { Logger } from '../core/logger.js';
-import { FirebaseService } from '../services/firebase.js';
+import { SupabaseService } from '../services/supabase.js';
 
 export const runMutasiMigration = async () => {
     const transactions = AuraState.data.transactions || [];
@@ -60,7 +60,7 @@ export const runMutasiMigration = async () => {
     for (let i = 0; i < toUpdate.length; i++) {
         const item = toUpdate[i];
         try {
-            await FirebaseService.updateTransaction(item.id, { tipe: item.newType });
+            await SupabaseService.updateTransaction(item.id, { tipe: item.newType });
             successCount++;
         } catch (e) {
             console.error("Gagal update transaksi ID: " + item.id, e);

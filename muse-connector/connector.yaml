@@ -12,5 +12,5 @@ auth:
   placement: "header"
   fields:
     - key: "code"
-      label: "Kode Koneksi (diawali AURAFI1:)"
+      label: "Kode Koneksi (diawali AURAFI2.)"
       secret: true

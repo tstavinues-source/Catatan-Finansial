@@ -7,7 +7,7 @@
  * 3) Bila keduanya kosong, getPeriodRange jatuh ke tanggal tetap lama
  *    (settings.cycleStartDay).
  * Penyimpanan mengikuti pola startNewCycle: mutasi AuraState lokal lalu
- * FirebaseService.updateSettings.
+ * SupabaseService.updateSettings.
  */
 import { AuraState } from '../core/state.js';
 import { Logger } from '../core/logger.js';
@@ -23,8 +23,8 @@ function formatTanggal(str) {
 function simpanSiklus(patch) {
     if (!AuraState.data.settings) AuraState.data.settings = {};
     Object.assign(AuraState.data.settings, patch);
-    if (AuraState.user?.uid && window.FirebaseService) {
-        window.FirebaseService.updateSettings(patch).catch(err => Logger.warn('CycleSettings', 'Gagal simpan pengaturan siklus', err));
+    if (AuraState.user?.uid && window.SupabaseService) {
+        window.SupabaseService.updateSettings(patch).catch(err => Logger.warn('CycleSettings', 'Gagal simpan pengaturan siklus', err));
     }
     // cycleAnchorDate menunjuk gajian nyata terakhir yang sudah lewat
     // (dipakai label tombol Siklus); pertahankan konsistensinya di sini.
@@ -34,8 +34,8 @@ function simpanSiklus(patch) {
     const elapsed = anchors.filter(a => a <= todayStr);
     const anchorDate = elapsed.length ? elapsed[elapsed.length - 1] : null;
     AuraState.data.settings.cycleAnchorDate = anchorDate;
-    if (AuraState.user?.uid && window.FirebaseService) {
-        window.FirebaseService.updateSettings({ cycleAnchorDate: anchorDate }).catch(err => Logger.warn('CycleSettings', 'Gagal simpan cycleAnchorDate', err));
+    if (AuraState.user?.uid && window.SupabaseService) {
+        window.SupabaseService.updateSettings({ cycleAnchorDate: anchorDate }).catch(err => Logger.warn('CycleSettings', 'Gagal simpan cycleAnchorDate', err));
     }
     if (typeof window.updateCycleButtonLabel === 'function') window.updateCycleButtonLabel();
     if (typeof window.debouncedCalculateAll === 'function') window.debouncedCalculateAll();

@@ -7,7 +7,7 @@
 import { AuraState } from '../core/state.js';
 import { AuraUtils } from '../core/utils.js';
 import { APP_CONFIG } from '../config/constants.js';
-import { ref, set, remove } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+import { SupabaseService } from '../services/supabase.js';
 
 export const WalletManager = {
     init() {
@@ -84,12 +84,10 @@ export const WalletManager = {
                 walletData.createdAt = AuraState.data.wallets[walletId].createdAt || nowIso;
             }
 
-            const db = AuraState.instances.db;
             const uid = AuraState.user.uid;
-            const ledgerNode = APP_CONFIG.LEDGER_NODE;
             
-            if (db && uid) {
-                await set(ref(db, ledgerNode + "/" + uid + "/wallets/" + walletId), walletData);
+            if (uid) {
+                await SupabaseService.saveWallet(walletData);
                 
                 if (isNew && initialBalance > 0) {
                     const trxId = AuraUtils.generateId('trx');
@@ -121,10 +119,10 @@ export const WalletManager = {
                             timestamp: nowIso
                         }]
                     };
-                    await set(ref(db, ledgerNode + "/" + uid + "/transactions/" + trxId), modalTrx);
+                    await SupabaseService.saveTransaction(modalTrx, false, { skipAudit: true });
                 }
             } else {
-                throw new Error("Koneksi Firebase Cloud terputus.");
+                throw new Error("Sesi pengguna tidak valid.");
             }
 
             if(!AuraState.data.wallets) AuraState.data.wallets = {};
@@ -150,12 +148,10 @@ export const WalletManager = {
         if (!isConfirmed) return;
 
         try {
-            const db = AuraState.instances.db;
             const uid = AuraState.user.uid;
-            const ledgerNode = APP_CONFIG.LEDGER_NODE;
             
-            if (db && uid) {
-                await remove(ref(db, ledgerNode + "/" + uid + "/wallets/" + id));
+            if (uid) {
+                await SupabaseService.deleteWallet(id);
             }
             
             delete AuraState.data.wallets[id];
@@ -177,11 +173,9 @@ export const WalletManager = {
         this.renderList();
 
         try {
-            const db = AuraState.instances.db;
             const uid = AuraState.user.uid;
-            const ledgerNode = APP_CONFIG.LEDGER_NODE;
-            if (db && uid) {
-                await set(ref(db, ledgerNode + "/" + uid + "/wallets/" + id), wallet);
+            if (uid) {
+                await SupabaseService.saveWallet(wallet);
             }
             if(typeof window.reCalculateAll === 'function') window.reCalculateAll();
             if(window.showToast) window.showToast(wallet.is_hidden ? "Dompet disembunyikan dari Total Kekayaan." : "Dompet kembali masuk ke perhitungan.");

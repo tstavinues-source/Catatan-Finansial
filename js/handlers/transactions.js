@@ -8,7 +8,7 @@
 import { AuraState } from '../core/state.js';
 import { AuraUtils } from '../core/utils.js';
 import { Logger } from '../core/logger.js';
-import { FirebaseService } from '../services/firebase.js';
+import { SupabaseService } from '../services/supabase.js';
 import { CategoryManager } from '../modules/categories.js';
 import { WalletManager } from '../modules/wallets.js';
 
@@ -238,7 +238,7 @@ window.executeTransfer = async function() {
         // PERBAIKAN: sebelumnya dua panggilan saveTransaction() terpisah — kalau
         // yang kedua gagal di tengah jalan, dana "hilang" (sudah keluar dari
         // sumber tapi tidak pernah masuk ke tujuan). Sekarang satu operasi atomik.
-        await FirebaseService.executeAtomicTransfer(trxKeluar, trxMasuk);
+        await SupabaseService.executeAtomicTransfer(trxKeluar, trxMasuk);
 
         if (typeof window.closeModal === 'function') window.closeModal('modal-transfer');
         if (window.showToast) window.showToast("Mutasi saldo berhasil dieksekusi!");
@@ -354,7 +354,7 @@ window.saveManualTransaction = async function() {
     };
 
     try {
-        await FirebaseService.saveTransaction(data, false);
+        await SupabaseService.saveTransaction(data, false);
         if (typeof window.closeModal === 'function') window.closeModal('modal-manual-trx');
         if (window.showToast) window.showToast("✅ Transaksi manual berhasil disimpan ke dompet!");
         
@@ -455,7 +455,7 @@ window.saveEditTrx = async function() {
     }
 
     try { 
-        await FirebaseService.updateTransaction(trxId, updates);
+        await SupabaseService.updateTransaction(trxId, updates);
         if (typeof window.closeModal === 'function') window.closeModal('modal-edit-trx');
         if (window.showToast) window.showToast("Perubahan Induk Transaksi Berhasil Disimpan!");
     } catch(e) { 
@@ -544,7 +544,7 @@ window.saveAddItem = async function() {
     }
 
     try { 
-        await FirebaseService.updateTransaction(trx.id, upd);
+        await SupabaseService.updateTransaction(trx.id, upd);
         if (typeof window.closeModal === 'function') window.closeModal('modal-add-item');
         if (window.showToast) window.showToast("Item berhasil ditambahkan ke keranjang struk!");
     } catch(e) { 
@@ -665,7 +665,7 @@ window.saveEditItem = async function() {
         }
         
         try {
-            await FirebaseService.updateTransaction(trx.id, upd);
+            await SupabaseService.updateTransaction(trx.id, upd);
             if (typeof window.closeModal === 'function') window.closeModal('modal-edit-item');
             if (window.showToast) window.showToast("Item dalam keranjang struk berhasil diperbarui!");
         } catch(e) {
@@ -716,8 +716,8 @@ window.confirmDelMutasiPair = async function(idKeluar, idMasuk) {
     const ok = await window.AuraConfirm(msg);
     if (!ok) return;
     try {
-        await FirebaseService.moveToTrash(idKeluar);
-        await FirebaseService.moveToTrash(idMasuk);
+        await SupabaseService.moveToTrash(idKeluar);
+        await SupabaseService.moveToTrash(idMasuk);
         if (window.showToast) window.showToast("Mutasi dipindahkan ke Tempat Sampah.");
     } catch (e) {
         console.error(e);
@@ -765,7 +765,7 @@ window.confirmDelItem = function(trxId, itemId) {
 
 window.restoreTransaction = async function(id) { 
     try {
-        await FirebaseService.updateTransaction(id, { is_deleted: false, deletedAt: null });
+        await SupabaseService.updateTransaction(id, { is_deleted: false, deletedAt: null });
         if (window.showToast) window.showToast("Arsip direstorasi dari pembuangan.");
     } catch(e) {
         if (window.showToast) window.showToast("Gagal merestorasi.", true);
@@ -774,7 +774,7 @@ window.restoreTransaction = async function(id) {
 
 window.deleteForever = async function(id) { 
     try {
-        await FirebaseService.deleteTransactionPermanently(id);
+        await SupabaseService.deleteTransactionPermanently(id);
         if (window.showToast) window.showToast("Materi dihapus permanen dan musnah dari cloud.");
     } catch(e) {
         if (window.showToast) window.showToast("Gagal musnahkan materi.", true);

@@ -5,7 +5,7 @@
 
 import { AuraState } from '../core/state.js';
 import { AuraUtils } from '../core/utils.js';
-import { FirebaseService } from '../services/firebase.js';
+import { SupabaseService } from '../services/supabase.js';
 import { CategoryManager } from './categories.js';
 
 window.processTransactionParsing = async function(text, imgData = null) {
@@ -341,7 +341,7 @@ window.saveStagingToDatabase = async function() {
     stagingData.is_deleted = false;
 
     try {
-        await FirebaseService.saveTransaction(stagingData, true);
+        await SupabaseService.saveTransaction(stagingData, true);
         if (typeof window.closeModal === 'function') window.closeModal('modal-ai-staging');
         
         AuraState.temp.aiStaging = null;

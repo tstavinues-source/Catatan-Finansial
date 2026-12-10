@@ -24,7 +24,7 @@ export class GeminiFailoverEngine {
     // === PEMUATAN KUNCI (manual saja) ===
     async init() {
         this.keysPool = [];
-        if (!AuraState.instances.db) return 0;
+        if (!AuraState.user || !AuraState.user.uid) return 0;
         
         // === KUNCI MANUAL DARI PENGATURAN (pola sama seperti Groq) ===
         // Hanya kunci yang dipasang sendiri oleh pengguna yang dipakai.

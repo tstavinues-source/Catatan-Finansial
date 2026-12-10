@@ -774,7 +774,7 @@ window.toggleExpandedReceipt = function(trxId) {
 // ============================================================================
 // Sebelumnya fungsi ini memasang SET LISTENER KEDUA yang terpisah untuk path
 // yang SAMA (transactions/settings/goals/wallets/oracleChats) dengan yang
-// sudah dipasang oleh `services/firebase.js` saat login (onAuthStateChanged).
+// sudah dipasang oleh `services/supabase.js` saat login (onAuthStateChanged).
 // Karena main.js mengimpor firebase.js LEBIH DULU lalu dashboard.js BELAKANGAN,
 // definisi di sini menimpa punya firebase.js — sehingga tombol "Refresh Data"
 // dan pemanggilan `loadRealtimeDatabaseData(true)` di main.js justru membuat
@@ -785,9 +785,9 @@ window.toggleExpandedReceipt = function(trxId) {
 // yang menembak terakhir.
 //
 // Sekarang satu-satunya tempat yang boleh memasang listener realtime adalah
-// `services/firebase.js`. Definisi `window.loadRealtimeDatabaseData` yang aktif
+// `services/supabase.js`. Definisi `window.loadRealtimeDatabaseData` yang aktif
 // juga sudah dipindah ke sana sebagai fungsi refresh tampilan murni (tanpa buat
-// listener baru). Lihat services/firebase.js untuk implementasi barunya.
+// listener baru). Lihat services/supabase.js untuk implementasi barunya.
 
 
 // ============================================================================

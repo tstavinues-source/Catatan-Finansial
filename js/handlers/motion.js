@@ -47,8 +47,8 @@
     reduceLocal = !!on;
     localStorage.setItem("aurafi_reduce_motion", reduceLocal ? "1" : "0");
     applyReduceClass();
-    if (window.AuraState && AuraState.user && AuraState.user.uid && window.FirebaseService) {
-      window.FirebaseService.updateSettings({ reduceMotion: reduceLocal }).catch(function () {});
+    if (window.AuraState && AuraState.user && AuraState.user.uid && window.SupabaseService) {
+      window.SupabaseService.updateSettings({ reduceMotion: reduceLocal }).catch(function () {});
     }
     if (window.showToast) window.showToast(reduceLocal ? "Gerakan dikurangi: animasi dimatikan" : "Gerakan penuh aktif");
   };

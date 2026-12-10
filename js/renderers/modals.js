@@ -57,7 +57,7 @@ export const injectMissingModals = function() {
                     <button onclick="window.closeModal('modal-audit-log')" class="aura-icon-btn"><i class="fa-solid fa-xmark"></i></button>
                 </div>
                 <div id="audit-log-content" class="flex-1 overflow-y-auto no-scrollbar space-y-3 bg-black/40 p-3 rounded-xl border border-[var(--border-glass)]">
-                    <p class="text-xs text-center text-[var(--text-muted)] mt-10">Mencari rekam jejak pada Cloud Firebase...</p>
+                    <p class="text-xs text-center text-[var(--text-muted)] mt-10">Mencari rekam jejak pada Supabase...</p>
                 </div>
             </div>
         </div>`;

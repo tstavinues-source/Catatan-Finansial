@@ -6,7 +6,7 @@
 
 import { AuraState } from '../core/state.js';
 import { AuraUtils } from '../core/utils.js';
-import { FirebaseService } from '../services/firebase.js';
+import { SupabaseService } from '../services/supabase.js';
 
 // ============================================================================
 // 1. ENGINE AURA ALERT (Pengganti alert, confirm, prompt)
@@ -115,13 +115,13 @@ window.addEventListener('load', function() {
             try {
                 if (target.type === 'trx') { 
                     if (AuraState.system.activeView === 'trash') { 
-                        await FirebaseService.deleteTransactionPermanently(target.id); 
+                        await SupabaseService.deleteTransactionPermanently(target.id); 
                     } else { 
-                        await FirebaseService.moveToTrash(target.id); 
+                        await SupabaseService.moveToTrash(target.id); 
                     } 
                 } 
                 else if (target.type === 'goal') { 
-                    await FirebaseService.deleteGoal(target.id); 
+                    await SupabaseService.deleteGoal(target.id); 
                 } 
                 else if (target.type === 'item') {
                     const transactions = AuraState.data.transactions || [];
@@ -147,7 +147,7 @@ window.addEventListener('load', function() {
                         }
                         
                         if (nItems.length === 0) { 
-                            await FirebaseService.moveToTrash(trx.id);
+                            await SupabaseService.moveToTrash(trx.id);
                         } else { 
                             const upd = { items: nItems, nominal: sum };
                             if (!trx.isCustomDescription) { 
@@ -155,7 +155,7 @@ window.addEventListener('load', function() {
                                 upd.catatan_ai = upd.description; 
                             } 
                             
-                            await FirebaseService.updateTransaction(trx.id, upd);
+                            await SupabaseService.updateTransaction(trx.id, upd);
                         }
                     }
                 }

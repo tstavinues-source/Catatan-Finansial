@@ -21,12 +21,12 @@
  *   dari Log (is_deleted) ikut dianggap tidak aktif lewat cek silang id
  *   transaksi aktif — jadi menghapus dari Log pun konsisten.
  * - Penulisan catatan + transaksi pendampingnya ATOMIK satu operasi
- *   multi-path (pola executeAtomicTransfer di services/firebase.js).
+ *   multi-path (pola executeAtomicTransfer di services/supabase.js).
  */
 
 import { AuraState } from '../core/state.js';
 import { AuraUtils } from '../core/utils.js';
-import { FirebaseService } from '../services/firebase.js';
+import { SupabaseService } from '../services/supabase.js';
 
 // ============================================================================
 // MATEMATIKA MURNI — sisa, status, total (tanpa DOM; diekspos untuk pengujian)
@@ -488,7 +488,7 @@ window.saveDebtForm = async function() {
     }
 
     try {
-        await FirebaseService.saveDebt(debt, trx);
+        await SupabaseService.saveDebt(debt, trx);
         if (typeof window.closeModal === 'function') window.closeModal('modal-debt-add');
         if (window.showToast) window.showToast('Catatan ' + (arah === 'utang' ? 'utang' : 'piutang') + ' tersimpan!');
         AuraState.temp.debtTab = arah;
@@ -577,7 +577,7 @@ window.saveDebtPayment = async function() {
     if (trx) trx.debt_payment_id = pembayaran[pembayaran.length - 1].id;
 
     try {
-        await FirebaseService.addDebtPayment(d.id, pembayaran, trx);
+        await SupabaseService.addDebtPayment(d.id, pembayaran, trx);
         if (typeof window.closeModal === 'function') window.closeModal('modal-debt-pay');
         if (window.showToast) window.showToast('Pembayaran tercatat!');
         window.renderDebtDetail();
@@ -617,7 +617,7 @@ window.markDebtLunas = async function() {
     if (trx) trx.debt_payment_id = pembayaran[pembayaran.length - 1].id;
 
     try {
-        await FirebaseService.addDebtPayment(d.id, pembayaran, trx);
+        await SupabaseService.addDebtPayment(d.id, pembayaran, trx);
         if (window.showToast) window.showToast('Pinjaman ditandai lunas!');
         window.renderDebtDetail();
     } catch (e) {
@@ -640,7 +640,7 @@ window.deleteDebtPayment = async function(payId) {
         return p.id === payId ? { ...p, is_deleted: true } : p;
     });
     try {
-        await FirebaseService.removeDebtPayment(d.id, pembayaran, target.trx_id || null);
+        await SupabaseService.removeDebtPayment(d.id, pembayaran, target.trx_id || null);
         if (window.showToast) window.showToast('Pembayaran dihapus.');
         window.renderDebtDetail();
     } catch (e) {
@@ -657,7 +657,7 @@ window.deleteDebtRecord = async function() {
     if (d.trx_awal_id) trxIds.push(d.trx_awal_id);
     (d.pembayaran || []).forEach(function(p) { if (p.trx_id) trxIds.push(p.trx_id); });
     try {
-        await FirebaseService.trashDebt(d.id, trxIds);
+        await SupabaseService.trashDebt(d.id, trxIds);
         if (window.showToast) window.showToast('Catatan dihapus.');
         if (typeof window.switchView === 'function') window.switchView('utang-piutang');
         window.renderDebts();

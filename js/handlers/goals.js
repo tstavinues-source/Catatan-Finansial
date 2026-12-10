@@ -5,7 +5,7 @@
 
 import { AuraState } from '../core/state.js';
 import { AuraUtils } from '../core/utils.js';
-import { FirebaseService } from '../services/firebase.js';
+import { SupabaseService } from '../services/supabase.js';
 
 let activeTimeUnitTargetVal = '';
 let activeTimeUnitTargetDisplay = '';
@@ -74,7 +74,7 @@ window.saveGoal = async function() {
     const finalFreq = isSimpanan ? 1 : freqDays;
 
     try {
-        await FirebaseService.saveGoal({ 
+        await SupabaseService.saveGoal({ 
             name: name, 
             targetAmount: finalAmt, 
             savedAmount: 0, 
@@ -165,7 +165,7 @@ window.saveFullEditGoal = async function() {
     const freqDays = getFreqDays(periodVal, periodUnit);
 
     try {
-        await FirebaseService.updateGoal(id, { 
+        await SupabaseService.updateGoal(id, { 
             name, 
             targetAmount, 
             savedAmount, 
@@ -216,7 +216,7 @@ window.saveProgressGoal = async function() {
     
     try {
         // 1. Update progres tabungan
-        await FirebaseService.updateGoal(id, { savedAmount: currentSaved + amt });
+        await SupabaseService.updateGoal(id, { savedAmount: currentSaved + amt });
         
         // 2. Buat Log Transaksi "Nabung" agar memotong uang tanpa mengganggu Burn Rate
         // Transaksi pendamping WAJIB se-mata-uang dengan kantongnya: nominal
@@ -250,7 +250,7 @@ window.saveProgressGoal = async function() {
             }]
         };
         
-        await FirebaseService.saveTransaction(tabunganTrx, false);
+        await SupabaseService.saveTransaction(tabunganTrx, false);
 
         if (typeof window.closeModal === 'function') window.closeModal('modal-topup-goal');
         if (window.showToast) window.showToast(`Uang berhasil dipindahkan ke Brankas ${goal.name}!`);

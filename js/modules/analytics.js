@@ -9,7 +9,7 @@ import { AuraState } from '../core/state.js';
 import { AuraUtils } from '../core/utils.js';
 import { CategoryManager } from './categories.js';
 import { APP_CONFIG } from '../config/constants.js';
-import { ref, update } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+import { SupabaseService } from '../services/supabase.js';
 
 // === MESIN PENYORTIR PINTAR (VERSI ORIGINAL - STABIL & RAPI) ===
 function getParentCategory(catName) {
@@ -373,7 +373,7 @@ window.addSingleCategoryToVault = async function(subName) {
     
     try {
         if (typeof window.setProcessingStatus === 'function') window.setProcessingStatus(true);
-        await update(ref(AuraState.instances.db), { [`${APP_CONFIG.LEDGER_NODE}/${AuraState.user.uid}/settings/customCategories`]: rawCats });
+        await SupabaseService.saveCustomCategories(rawCats);
         if(AuraState.data.settings) AuraState.data.settings.customCategories = rawCats;
         
         window.closeCategoryMapper();
@@ -782,9 +782,9 @@ window.closeCategoryMapper = function() {
 window.updateCategoryMapping = async function(subCat, newParent) {
     if (!AuraState.user.uid) return;
     const updates = {};
-    updates[`${APP_CONFIG.LEDGER_NODE}/${AuraState.user.uid}/settings/categoryMappings/${subCat}`] = newParent;
+    updates[subCat] = newParent;
     try {
-        await update(ref(AuraState.instances.db), updates);
+        await SupabaseService.saveCategoryMapping(subCat, newParent);
         if (window.showToast) window.showToast(`Sukses: ${subCat} dipindahkan ke ${newParent}`);
         window.renderAnalytics();
     } catch(e) { if (window.showToast) window.showToast("Gagal menyimpan mapping ke server.", true); }
@@ -841,7 +841,7 @@ window.openArchiveModal = async function() {
     container.innerHTML = '<div class="flex justify-center py-10"><i class="fa-solid fa-circle-notch animate-spin text-amber-400 text-2xl"></i></div>';
     
     try {
-        const archives = await window.FirebaseService.getArchives();
+        const archives = await window.SupabaseService.getArchives();
         AuraState.temp.archives = archives; 
         
         if (archives.length === 0) {
@@ -911,7 +911,7 @@ window.deleteArchive = async function(id) {
     if (!isConfirmed) return;
 
     try {
-        await window.FirebaseService.deleteArchive(id);
+        await window.SupabaseService.deleteArchive(id);
         window.openArchiveModal(); 
         if (window.showToast) window.showToast("Arsip laporan telah dibakar.");
     } catch(e) {

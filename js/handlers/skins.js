@@ -46,8 +46,8 @@
     localStorage.setItem("aurafi_active_skin", skinKey);
     syncPicker(skinKey);
 
-    if (!skipSave && window.AuraState && AuraState.user && AuraState.user.uid && window.FirebaseService) {
-      window.FirebaseService.updateSettings({ skin: skinKey })
+    if (!skipSave && window.AuraState && AuraState.user && AuraState.user.uid && window.SupabaseService) {
+      window.SupabaseService.updateSettings({ skin: skinKey })
         .then(() => { if (window.showToast) window.showToast("Kulit tema: " + SKINS[skinKey]); })
         .catch(() => {});
     }
