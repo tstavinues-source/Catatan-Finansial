@@ -34,6 +34,8 @@
     } catch (e) {}
     if (!layak) hidden = true;
     if (bar) bar.classList.toggle("hidden", hidden);
+    const omni = document.getElementById("omnipresent-input");
+    if (omni) omni.classList.toggle("hidden", hidden);
     const fabWrap = document.querySelector(".fab-manual-wrap");
     if (fabWrap) fabWrap.classList.toggle("chat-tersembunyi", hidden);
     if (showBtn) {
