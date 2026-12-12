@@ -165,6 +165,13 @@ window.showToast = function(message, isError = false) {
 
 window.showModal = function(id) {
     AuraUtils.safeDOM(id, function(el) {
+        // Dialog konfirmasi harus selalu di lapisan teratas: pindah ke
+        // akhir body (menang seri DOM) dan tegaskan z-index inline
+        // (kebal bila kelas Tailwind belum ter-generate / halaman lama).
+        if (id === 'modal-confirm' || id === 'modal-aura-confirm' || id === 'modal-aura-prompt') {
+            el.style.zIndex = '999';
+            document.body.appendChild(el);
+        }
         el.classList.remove('hidden');
         requestAnimationFrame(() => {
             el.classList.remove('opacity-0');
