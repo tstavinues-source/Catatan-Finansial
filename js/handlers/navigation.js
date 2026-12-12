@@ -19,6 +19,35 @@ import { Logger } from '../core/logger.js';
 const TAB_SLIDE_ORDER = ['dashboard', 'transactions', 'analytics', 'budgets', 'oracle'];
 let viewAnim = null;
 
+// Riwayat navigasi internal (perintah Gmr 12 Des 2026): tombol back HP
+// kembali ke menu sebelumnya selangkah demi selangkah; pemberhentian
+// terakhir dashboard; hanya di dashboard back keluar aplikasi. Setiap
+// perpindahan menu menanam satu entri history; popstate menelusurinya.
+// Modal yang terbuka ditutup lebih dulu oleh back.
+let navTumpukan = ['dashboard'];
+let navDariPop = false;
+let navAbaikanPop = 0;
+try { history.replaceState({ auraView: 'dashboard' }, ''); } catch (e) {}
+window.addEventListener('popstate', function () {
+    if (navAbaikanPop > 0) { navAbaikanPop--; return; }
+    if (document.body.classList.contains('share-selecting')) return; // ditangani share-trx
+    const modalTerbuka = Array.prototype.filter.call(
+        document.querySelectorAll('[id^="modal-"]:not(.hidden)'),
+        function (el) { return el.id !== 'modal-login' && getComputedStyle(el).display !== 'none'; }
+    );
+    if (modalTerbuka.length && typeof window.closeModal === 'function') {
+        window.closeModal(modalTerbuka[modalTerbuka.length - 1].id);
+        try { history.pushState({ auraView: AuraState.system.activeView || 'dashboard' }, ''); } catch (e) {}
+        return;
+    }
+    if (navTumpukan.length > 1) {
+        navTumpukan.pop();
+        const tujuan = navTumpukan[navTumpukan.length - 1];
+        navDariPop = true;
+        try { window.switchView(tujuan); } finally { navDariPop = false; }
+    }
+});
+
 function finalizeViewAnim() {
     if (!viewAnim) return;
     viewAnim.anims.forEach(function(a) { try { a.cancel(); } catch (e) {} });
@@ -168,6 +197,22 @@ document.addEventListener('DOMContentLoaded', function () {
         if (typeof window.renderDebts === 'function') window.renderDebts();
     } else if (viewId === 'utang-piutang-detail') {
         if (typeof window.renderDebtDetail === 'function') window.renderDebtDetail();
+    }
+
+    if (!navDariPop && viewId !== prevId) {
+        if (viewId === 'dashboard') {
+            // Kembali ke dashboard = pemberhentian terakhir: gulung riwayat
+            // yang tertanam agar back berikutnya langsung keluar aplikasi.
+            const gulung = navTumpukan.length - 1;
+            navTumpukan = ['dashboard'];
+            if (gulung > 0) {
+                navAbaikanPop += gulung;
+                try { history.go(-gulung); } catch (e) { navAbaikanPop = 0; }
+            }
+        } else if (navTumpukan[navTumpukan.length - 1] !== viewId) {
+            navTumpukan.push(viewId);
+            try { history.pushState({ auraView: viewId }, ''); } catch (e) {}
+        }
     }
 };
 
