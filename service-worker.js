@@ -1,4 +1,4 @@
-const CACHE_NAME = "aurafi-v12";
+const CACHE_NAME = "aurafi-v13";
 const PRECACHE = ["/", "/index.html", "/css/style.css", "/assets/hero-landscape.svg"];
 
 self.addEventListener("install", (event) => {
@@ -23,7 +23,7 @@ self.addEventListener("fetch", (event) => {
     // Dokumen: utamakan jaringan agar rilis baru langsung terpasang;
     // cache hanya jadi penolong saat offline.
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: "no-cache" })
         .then((res) => {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));

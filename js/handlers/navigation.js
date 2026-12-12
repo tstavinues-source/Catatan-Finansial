@@ -28,24 +28,53 @@ let navTumpukan = ['dashboard'];
 let navDariPop = false;
 let navAbaikanPop = 0;
 try { history.replaceState({ auraView: 'dashboard' }, ''); } catch (e) {}
-window.addEventListener('popstate', function () {
-    if (navAbaikanPop > 0) { navAbaikanPop--; return; }
-    if (document.body.classList.contains('share-selecting')) return; // ditangani share-trx
+// Satu penangan back untuk dua jalur: popstate (peramban/PWA) dan tombol
+// back Android Capacitor (nav-gestures mendelegasikan ke sini). Di Android,
+// plugin App mencegat backButton SEBELUM WebView menelusuri history, jadi
+// popstate tidak pernah terpicu di perangkat — penangan lama di
+// nav-gestures yang hanya mengenal 5 tab membuat halaman non-tab (Utang &
+// Piutang, Brankas, Sampah) terbaca "dashboard" lalu exitApp (bug video
+// Gmr 12 Des 2026 20:19 JST). Mengembalikan true bila back tertangani
+// (modal ditutup / menu mundur selangkah); false hanya di dashboard tanpa
+// modal — pemanggil Capacitor lalu exitApp, peramban keluar alami.
+window.auraTanganiBack = function (dariPopstate) {
+    if (document.body.classList.contains('share-selecting')) {
+        // Mode pilih-bagikan punya penanda history sendiri (share-trx).
+        if (!dariPopstate) { try { history.back(); } catch (e) {} }
+        return true;
+    }
     const modalTerbuka = Array.prototype.filter.call(
         document.querySelectorAll('[id^="modal-"]:not(.hidden)'),
         function (el) { return el.id !== 'modal-login' && getComputedStyle(el).display !== 'none'; }
     );
     if (modalTerbuka.length && typeof window.closeModal === 'function') {
         window.closeModal(modalTerbuka[modalTerbuka.length - 1].id);
-        try { history.pushState({ auraView: AuraState.system.activeView || 'dashboard' }, ''); } catch (e) {}
-        return;
+        // Dari popstate, satu entri history sudah terpakai: tanam lagi agar
+        // tumpukan menu tetap sejajar. Dari backButton, history tidak
+        // bergerak, jadi tidak ada yang perlu ditanam.
+        if (dariPopstate) {
+            try { history.pushState({ auraView: AuraState.system.activeView || 'dashboard' }, ''); } catch (e) {}
+        }
+        return true;
     }
     if (navTumpukan.length > 1) {
         navTumpukan.pop();
         const tujuan = navTumpukan[navTumpukan.length - 1];
         navDariPop = true;
         try { window.switchView(tujuan); } finally { navDariPop = false; }
+        if (!dariPopstate) {
+            // Sejajarkan history WebView: konsumsi satu entri tertanam
+            // tanpa memicu penanganan popstate kedua.
+            navAbaikanPop++;
+            try { history.back(); } catch (e) { navAbaikanPop--; }
+        }
+        return true;
     }
+    return false;
+};
+window.addEventListener('popstate', function () {
+    if (navAbaikanPop > 0) { navAbaikanPop--; return; }
+    window.auraTanganiBack(true);
 });
 
 function finalizeViewAnim() {

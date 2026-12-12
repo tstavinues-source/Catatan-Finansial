@@ -31,8 +31,15 @@
     return best;
   }
 
+  const ALL_VIEWS = TAB_ORDER.concat(["trash", "brankas", "utang-piutang", "utang-piutang-detail"]);
   function currentView() {
-    for (const name of TAB_ORDER) {
+    // Halaman non-tab (Utang & Piutang dll.) harus terbaca apa adanya;
+    // versi lama hanya memeriksa 5 tab sehingga halaman itu terbaca
+    // "dashboard" dan back langsung exitApp (bug 12 Des 2026).
+    if (window.AuraState && window.AuraState.system && window.AuraState.system.activeView) {
+      return window.AuraState.system.activeView;
+    }
+    for (const name of ALL_VIEWS) {
       const v = document.getElementById("view-" + name);
       if (v && window.getComputedStyle(v).display !== "none") return name;
     }
@@ -40,15 +47,25 @@
   }
 
   // --- Tombol back Android (plugin App) ---
+  // Plugin App mencegat backButton sebelum WebView menelusuri history,
+  // jadi riwayat internal (navigation.js) tidak pernah menerima popstate
+  // di perangkat. Delegasikan ke penangan bersama auraTanganiBack:
+  // modal ditutup dulu, lalu mundur selangkah demi selangkah, dan hanya
+  // di dashboard tanpa modal aplikasi keluar.
   const Cap = window.Capacitor;
   if (Cap && Cap.Plugins && Cap.Plugins.App && typeof Cap.Plugins.App.addListener === "function") {
     Cap.Plugins.App.addListener("backButton", () => {
       const m = topModal();
+      if (m && NO_CLOSE.has(m.id)) {
+        Cap.Plugins.App.exitApp();
+        return;
+      }
+      if (typeof window.auraTanganiBack === "function") {
+        if (!window.auraTanganiBack(false)) Cap.Plugins.App.exitApp();
+        return;
+      }
+      // Cadangan bila navigation.js belum termuat.
       if (m) {
-        if (NO_CLOSE.has(m.id)) {
-          Cap.Plugins.App.exitApp();
-          return;
-        }
         if (typeof window.closeModal === "function") window.closeModal(m.id);
         return;
       }
