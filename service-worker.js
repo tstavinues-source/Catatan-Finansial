@@ -1,4 +1,4 @@
-const CACHE_NAME = "aurafi-v10";
+const CACHE_NAME = "aurafi-v11";
 const PRECACHE = ["/", "/index.html", "/css/style.css", "/assets/hero-landscape.svg"];
 
 self.addEventListener("install", (event) => {

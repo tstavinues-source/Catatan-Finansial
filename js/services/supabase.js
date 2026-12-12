@@ -55,12 +55,12 @@ const ctx = {
 };
 
 let isInitialLoadComplete = false;
-let initialDataArrived = { transactions: false, settings: false, goals: false };
+let initialDataArrived = { transactions: false, settings: false, goals: false, debts: false };
 let pollTimer = null;
 let currentUserId = null;
 
 const forceUIRender = () => {
-    const renderers = ['renderDashboard', 'renderTransactions', 'renderAnalytics', 'renderBudgets', 'renderTrash'];
+    const renderers = ['renderDashboard', 'renderTransactions', 'renderAnalytics', 'renderBudgets', 'renderTrash', 'renderDebts'];
     renderers.forEach(fn => {
         try {
             if (typeof window[fn] === 'function') window[fn]();
@@ -73,7 +73,7 @@ const forceUIRender = () => {
 
 const smartRender = () => {
     if (!isInitialLoadComplete) {
-        if (initialDataArrived.transactions && initialDataArrived.settings && initialDataArrived.goals) {
+        if (initialDataArrived.transactions && initialDataArrived.settings && initialDataArrived.goals && initialDataArrived.debts) {
             isInitialLoadComplete = true;
             if (typeof window.hideLoading === 'function') window.hideLoading();
         } else {
@@ -265,6 +265,7 @@ async function loadDebts() {
         return d;
     }).filter(d => !d.is_deleted)
       .sort((a, b) => new Date(b.createdAt || b.tanggal_mulai || 0) - new Date(a.createdAt || a.tanggal_mulai || 0));
+    initialDataArrived.debts = true;
 }
 
 async function loadRecurring() {
@@ -360,7 +361,7 @@ async function handleSignedIn(user) {
     AuraState.user.uid = user.id;
     AuraState.user.email = user.email || '';
     isInitialLoadComplete = false;
-    initialDataArrived = { transactions: false, settings: false, goals: false };
+    initialDataArrived = { transactions: false, settings: false, goals: false, debts: false };
     if (typeof window.showLoading === 'function') window.showLoading();
     if (typeof window.closeModal === 'function') window.closeModal('modal-login');
     if (typeof window.switchView === 'function') window.switchView('dashboard');
