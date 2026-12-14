@@ -374,6 +374,18 @@ window.renderDebtDetail = function() {
 // FORMULIR TAMBAH CATATAN
 // ============================================================================
 
+// Dompet bawaan pembayaran: dompet catatan bila ada; bila catatan dibuat
+// tanpa dompet ("hanya catatan"), pakai dompet tunai pertama yang tidak
+// tersembunyi (Dompet Hidup) agar pelunasan selalu masuk saldo. Tanpa ini
+// pembayaran tercatat tetapi uangnya tidak masuk ke dompet mana pun.
+function dompetBawaanPembayaran(d) {
+    const wallets = AuraState.data.wallets || {};
+    if (d && d.wallet_id && wallets[d.wallet_id]) return d.wallet_id;
+    const keys = Object.keys(wallets).filter(function(k) { return !wallets[k].is_hidden; });
+    const tunai = keys.find(function(k) { return wallets[k].type !== 'cashless'; });
+    return tunai || keys[0] || Object.keys(wallets)[0] || null;
+}
+
 function isiPilihanDompet(selectId, denganOpsiCatatan, terpilih) {
     if (typeof window.populateWalletDropdowns === 'function') window.populateWalletDropdowns(selectId, terpilih || null);
     const sel = document.getElementById(selectId);
@@ -525,8 +537,10 @@ window.openDebtPayForm = function() {
         el.innerText = arah === 'utang' ? 'Dari Dompet' : 'Ke Dompet';
     });
     const walletRow = document.getElementById('debt-pay-wallet-row');
-    if (walletRow) walletRow.style.display = d.wallet_id ? '' : 'none';
-    if (d.wallet_id) isiPilihanDompet('debt-pay-wallet', false, d.wallet_id);
+    if (walletRow) walletRow.style.display = '';
+    // Pilihan dompet selalu tampil; "tanpa arus dompet" hanya bila dipilih
+    // eksplisit, tidak pernah jadi bawaan diam-diam.
+    isiPilihanDompet('debt-pay-wallet', true, dompetBawaanPembayaran(d));
     window.updateDebtPayPreview();
     if (typeof window.showModal === 'function') window.showModal('modal-debt-pay');
 };
@@ -550,7 +564,7 @@ window.saveDebtPayment = async function() {
     const jumlah = AuraUtils.parseNominal(document.getElementById('debt-pay-amount')?.value);
     const tanggal = document.getElementById('debt-pay-tanggal')?.value || todayStr();
     const catatan = (document.getElementById('debt-pay-catatan')?.value || '').trim();
-    const walletId = d.wallet_id ? (document.getElementById('debt-pay-wallet')?.value || d.wallet_id) : null;
+    const walletId = document.getElementById('debt-pay-wallet')?.value || null;
 
     if (isNaN(jumlah) || jumlah <= 0) { if (window.showToast) window.showToast('Jumlah pembayaran harus lebih dari 0!', true); return; }
     if (jumlah > sisa) {
@@ -594,21 +608,22 @@ window.markDebtLunas = async function() {
     const ids = activeTrxIds();
     const sisa = hitungSisa(d, ids);
     if (sisa <= 0) return;
-    const ok = await window.AuraConfirm('Tandai pinjaman ke/dari <b>' + esc(d.pihak) + '</b> sebagai lunas?<br><br>Ini mencatat <b>pembayaran penutup sebesar sisa ' + fmtAmt(sisa, d.mata_uang) + '</b>' + (d.wallet_id ? ' lewat dompet ' + esc(walletName(d.wallet_id)) : ' (tanpa arus dompet)') + ' — bukan sekadar mengganti status, agar riwayat dan saldo dompet tetap konsisten.');
+    const walletId = dompetBawaanPembayaran(d);
+    const ok = await window.AuraConfirm('Tandai pinjaman ke/dari <b>' + esc(d.pihak) + '</b> sebagai lunas?<br><br>Ini mencatat <b>pembayaran penutup sebesar sisa ' + fmtAmt(sisa, d.mata_uang) + '</b>' + (walletId ? ' lewat dompet ' + esc(walletName(walletId)) : ' (tanpa arus dompet)') + ' — bukan sekadar mengganti status, agar riwayat dan saldo dompet tetap konsisten.');
     if (!ok) return;
 
     let trx = null;
-    if (d.wallet_id) {
+    if (walletId) {
         const arah = d.arah === 'piutang' ? 'piutang' : 'utang';
         const deskripsi = arah === 'utang' ? 'Pelunasan utang ke ' + d.pihak : 'Pelunasan diterima dari ' + d.pihak;
-        trx = buatTrxPendamping(d, 'bayar', sisa, todayStr(), d.wallet_id, deskripsi);
+        trx = buatTrxPendamping(d, 'bayar', sisa, todayStr(), walletId, deskripsi);
     }
     const pembayaran = (Array.isArray(d.pembayaran) ? d.pembayaran.slice() : []);
     pembayaran.push({
         id: AuraUtils.generateId('pay'),
         tanggal: todayStr(),
         jumlah: sisa,
-        wallet_id: d.wallet_id || null,
+        wallet_id: walletId,
         trx_id: trx ? trx.id : null,
         catatan: 'Pelunasan (Tandai Lunas)',
         is_deleted: false,
