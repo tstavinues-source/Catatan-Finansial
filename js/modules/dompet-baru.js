@@ -2534,9 +2534,7 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
       /* panel mutasi + titik indikator memudar, panggung menyusut
          menyusul: hasil akhir hanya muka Dompet Hidup */
       var fade = 1 - coverPhase(0, 0.30);
-      detailEl.style.opacity = fade.toFixed(3);
-      detailEl.style.visibility = fade < 0.02 ? "hidden" : "visible";
-      detailEl.style.pointerEvents = fade > 0.6 ? "auto" : "none";
+      /* rincian Slide digambar slideFrame (fade sampul x buka-tutup) */
       var dots = $id("dots");
       if (dots){
         dots.style.opacity = fade.toFixed(3);
@@ -3034,6 +3032,10 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
   var STRIP = 64, POCKET_H = 208, OPEN_TOP = 10, SLIDE_TOP = 10;
   var H = 600, cardH = 200, cardW = 340;
   var mode = "kantong", slideIndex = 0, slidePos = 0, slideVel = 0, slideDrag = null;
+  /* rincian bawah Slide (saldo+mutasi+tombol Mutasi/Cek Saldo/Hias/
+     Kembalikan) tertutup secara bawaan; ketuk kartu aktif membuka/
+     menutupnya, geser ke kartu lain menutupnya lagi (Gmr 23:01) */
+  var slideDetail = false, slideDetailP = 0, slideDetailV = 0;
   var closedTop = [], peekTop = [], pocketClosed = 0, pocketOpen = 0, hiddenTop = 0;
   /* fitur Sembunyi (mode Kantong): pocketHidden = pilihan sesi; gateAt[i]
      = saat target kartu i beralih masuk/keluar kantong (berurutan) */
@@ -3071,10 +3073,21 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
       return Math.min(fullStageH(), Math.ceil(SLIDE_TOP + cardH + 18));
     return Math.min(fullStageH(), POCKET_H + 26);
   }
+  /* Slide ringkas: kartu + titik indikator saja, rincian tertutup */
+  function slideClosedStageH(){
+    return Math.ceil(SLIDE_TOP + cardH + 46);
+  }
+  function setSlideDetail(open){
+    if (mode !== "slide") { slideDetail = false; return; }
+    slideDetail = !!open;
+    if (slideDetail){ fillDetail(slideIndex); actionsEl.classList.add("on"); }
+    if (!pocketHidden) setStageH(slideDetail ? openStageH() : slideClosedStageH());
+    wake();
+  }
   function setStageCompact(compact){
     if (stageTimer){ clearTimeout(stageTimer); stageTimer = null; }
     stageCompact = compact;
-    setStageH(compact ? compactStageH() : (isOpen ? openStageH() : null));
+    setStageH(compact ? compactStageH() : (mode === "slide" ? (slideDetail ? openStageH() : slideClosedStageH()) : (isOpen ? openStageH() : null)));
   }
   stage.addEventListener("transitionend", function(e){
     if (e.propertyName !== "height") return;
@@ -3422,7 +3435,7 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
       if (mode === "slide")
         b.setAttribute("aria-label", WALLETS[i].name + (pocketHidden
           ? ", tersembunyi di dalam Dompet Hidup."
-          : ", saldo " + walletFmt(i, walletBalance(i)) + ". Geser untuk kartu lain, ketuk untuk memilih."));
+          : ", saldo " + walletFmt(i, walletBalance(i)) + ". Geser untuk kartu lain, ketuk kartu untuk membuka atau menutup rincian."));
       else
         b.setAttribute("aria-label", pocketHidden
           ? WALLETS[i].name + ", tersembunyi di dalam kantong kulit."
@@ -3507,6 +3520,7 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
            koin & uang menyembul, kartu keluar dan kartu aktif
            sebelumnya kembali di depan */
         slideIndex = coverPrevIndex; active = slideIndex; isOpen = true;
+        slideDetail = false; slideDetailP = 0; slideDetailV = 0;
         coverStartPos = coverPrevIndex; slidePos = coverPrevIndex;
         startCover(0);
         charmImpulse(1.3);
@@ -3600,6 +3614,7 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
     if (pocketHidden || coverP > 0.02) return; /* dek terkunci di dalam dompet */
     var prevSlide = slideIndex;
     slideIndex = clamp(idx, 0, 3);
+    if (slideIndex !== prevSlide && slideDetail) setSlideDetail(false);
     if (slideIndex === 0 || prevSlide === 0)
       charmImpulse(slideIndex === prevSlide ? 0.9 : (slideIndex > prevSlide ? -1.4 : 1.4));
     active = slideIndex; isOpen = true;
@@ -3636,13 +3651,14 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
         : (REDUCED ? slideIndex : slideIndex + 0.22);
       slideVel = 0;
       pendingCelebrate = !pocketHidden && slideIndex > 0 ? slideIndex : -1;
+      slideDetail = false; slideDetailP = 0; slideDetailV = 0;
       fillDetail(slideIndex); updateDots();
       actionsEl.classList.add("on");
       totalEl.style.opacity = "0"; totalEl.style.visibility = "hidden";
-      detailEl.style.opacity = pocketHidden ? "0" : "1";
-      detailEl.style.visibility = pocketHidden ? "hidden" : "visible";
-      detailEl.style.transform = "none";
-      detailEl.style.pointerEvents = pocketHidden ? "none" : "auto";
+      detailEl.style.opacity = "0";
+      detailEl.style.visibility = "hidden";
+      detailEl.style.transform = "translateY(18px)";
+      detailEl.style.pointerEvents = "none";
       footHint.textContent = pocketHidden
         ? "Semua kartu di dalam Dompet Hidup. Tekan kancingnya untuk menampilkan."
         : "Geser ke Dompet Hidup, tekan kancingnya untuk menyembunyikan semua kartu.";
@@ -3799,6 +3815,20 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
     if (billsT !== lastBillsT){ lastBillsT = billsT; billsEl.style.transform = billsT; }
     if (Math.abs(cashShift - cashTarget) > 0.1 || Math.abs(cashVel) > 1.5) moving = true;
     if (charmStep(-posEff * spacing, SLIDE_TOP + Math.min(Math.abs(posEff), 1) * 11, dt)) moving = true;
+    /* rincian bawah: pegas buka-tutup; tertutup = tak terlihat dan
+       tak bisa diketuk (tombol Mutasi/Cek Saldo/Hias ikut hilang) */
+    var dTarget = (slideDetail && !pocketHidden) ? 1 : 0;
+    if (REDUCED){ slideDetailP = dTarget; slideDetailV = 0; }
+    else {
+      slideDetailV += (-140 * (slideDetailP - dTarget) - 20 * slideDetailV) * dt;
+      slideDetailP = clamp(slideDetailP + slideDetailV * dt, -0.02, 1.02);
+    }
+    if (Math.abs(slideDetailP - dTarget) > 0.003 || Math.abs(slideDetailV) > 0.01) moving = true;
+    var dFade = clamp(slideDetailP, 0, 1) * (1 - coverPhase(0, 0.30));
+    detailEl.style.opacity = dFade.toFixed(3);
+    detailEl.style.transform = "translateY(" + (18 * (1 - clamp(slideDetailP, 0, 1))).toFixed(2) + "px)";
+    detailEl.style.visibility = dFade < 0.02 ? "hidden" : "visible";
+    detailEl.style.pointerEvents = dFade > 0.6 ? "auto" : "none";
     syncAvatars();
     setWillChange(moving);
     if (moving){ rafId = requestAnimationFrame(frame); }
@@ -4258,7 +4288,7 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
         slidePos = raw;
         slideVel = -slideDrag.velX / spacing;
         var nearest = clamp(Math.round(slidePos), 0, N - 1);
-        if (nearest !== slideIndex){ slideIndex = nearest; active = nearest; fillDetail(nearest); updateDots(); }
+        if (nearest !== slideIndex){ slideIndex = nearest; active = nearest; fillDetail(nearest); updateDots(); if (slideDetail) setSlideDetail(false); syncSnapAccess(); }
         wake();
         return;
       }
@@ -4289,7 +4319,11 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
       if (mode === "slide"){
         if (!slideDrag || slideDrag.i !== i || slideDrag.id !== e.pointerId) return;
         var sd = slideDrag; slideDrag = null; cardRects[i] = null;
-        if (!sd.moved){ goSlide(i, 0); return; }
+        if (!sd.moved){
+          if (i === slideIndex) setSlideDetail(!slideDetail);
+          else goSlide(i, 0);
+          return;
+        }
         var spacing = Math.max(120, cardW * 0.85);
         var vel = -sd.velX / spacing;
         var target = clamp(Math.round(slidePos + vel * 0.16), 0, N - 1);
@@ -4328,7 +4362,7 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
       if (mode === "slide"){
         if (e.key === "ArrowRight"){ e.preventDefault(); goSlide(slideIndex + 1, 0); }
         else if (e.key === "ArrowLeft"){ e.preventDefault(); goSlide(slideIndex - 1, 0); }
-        else if (e.key === "Enter" || e.key === " "){ e.preventDefault(); goSlide(i, 0); }
+        else if (e.key === "Enter" || e.key === " "){ e.preventDefault(); if (i === slideIndex) setSlideDetail(!slideDetail); else goSlide(i, 0); }
         return;
       }
       if (e.key === "Enter" || e.key === " "){
@@ -4339,7 +4373,9 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
     });
   });
 
-  $id("btnReturn").addEventListener("click", function(){ closeWallet(0); });
+  $id("btnReturn").addEventListener("click", function(){
+    if (mode === "slide") setSlideDetail(false); else closeWallet(0);
+  });
   var toast = $id("toast"), toastTimer = null;
   $id("btnTransfer").addEventListener("click", function(){
     var i = active >= 0 ? active : slideIndex;
@@ -4492,6 +4528,10 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
     if (stageCompact){
       stage.classList.remove("stage-anim");
       stage.style.height = compactStageH() + "px";
+      stageAnimUntil = 0;
+    } else if (mode === "slide" && !pocketHidden){
+      stage.classList.remove("stage-anim");
+      stage.style.height = (slideDetail ? openStageH() : slideClosedStageH()) + "px";
       stageAnimUntil = 0;
     } else if (stage.style.height && performance.now() >= stageAnimUntil){
       stage.style.height = "";
