@@ -404,11 +404,14 @@
     min-height:40px; padding:0 16px; border-radius:999px;
     background:transparent; color:var(--ink-dim); border:1px solid #3a2c20;}
 .dw .chip-btn[aria-pressed="true"]{background:var(--accent-soft); color:var(--ink); border-color:var(--accent);}
-.dw .ed-actions{display:flex; gap:10px; margin-top:16px;
-    position:sticky; bottom:calc(12px + env(safe-area-inset-bottom,0px)); z-index:5;
-    padding:10px; border-radius:18px; background:rgba(20,16,12,.92);
-    box-shadow:0 12px 28px rgba(0,0,0,.45);}
-.dw .ed-actions .btn{flex:1;}
+.dw .ed-done-fab{appearance:none; position:sticky; float:right; bottom:calc(18px + env(safe-area-inset-bottom,0px));
+    width:56px; height:56px; margin:16px 2px 0 auto; border-radius:50%; z-index:6;
+    display:flex; align-items:center; justify-content:center;
+    font-size:26px; font-weight:900; line-height:1; cursor:pointer;
+    color:#1c1503; background:#f0b90b; border:2px solid #16120a;
+    box-shadow:3px 3px 0 #16120a;}
+.dw .ed-done-fab:active{transform:translate(2px,2px); box-shadow:1px 1px 0 #16120a;}
+.dw .ed-done-fab:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
 .dw .hidden-file{position:absolute; width:1px; height:1px; opacity:0; overflow:hidden;}
 .dw .toast{position:absolute; left:50%; bottom:104px; z-index:60; transform:translate(-50%,10px);
     background:#241a12; border:1px solid #3d2c1d; color:var(--ink);
@@ -507,7 +510,6 @@ html[data-skin="brutal"] .dw .chip-btn{border:2px solid #16120a; color:#57503f; 
 html[data-skin="brutal"] .dw .chip-btn[aria-pressed="true"]{background:#f0b90b; color:#1c1503;}
 html[data-skin="brutal"] .dw .slider-row label{color:#6f6450;}
 html[data-skin="brutal"] .dw .editor .btn.ghost{color:#1a150c; border:2px solid #16120a; background:#fffdf4;}
-html[data-skin="brutal"] .dw .ed-actions{background:rgba(255,250,235,.95); border:2px solid #16120a; box-shadow:3px 3px 0 #16120a;}
 html[data-skin="brutal"] .dw .editor .btn.primary{background:#f0b90b; color:#1c1503; border:2px solid #16120a; box-shadow:3px 3px 0 #16120a;}
 
 /* ===== Kontrol ramping satu baris (vonis Gmr 19 Des 22:37) =====
