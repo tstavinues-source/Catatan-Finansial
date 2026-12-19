@@ -158,10 +158,7 @@ function template(DATA) {
     '<div class="gallery" id="dw-edGallery"></div>' +
     '<div id="dw-edTune"></div><div id="dw-edAvatar"></div><div id="dw-edPhoto"></div>' +
     '<input class="hidden-file" type="file" id="dw-edFile" accept="image/*" hidden tabindex="-1" aria-hidden="true" />' +
-    '<div class="ed-actions">' +
-      '<button type="button" class="btn ghost" id="dw-edClear">Kembali polos</button>' +
-      '<button type="button" class="btn primary" id="dw-edDone">Selesai</button>' +
-    '</div>' +
+    '<button type="button" class="ed-done-fab" id="dw-edDone" aria-label="Selesai">✓</button>' +
   '</section>' +
   '<footer hidden><span class="hint" id="dw-footHint"></span></footer>';
 }
@@ -1494,14 +1491,10 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
   var cards = Array.prototype.slice.call(root.querySelectorAll(".card"));
   var CARD_DESIGNS = [
     { id:"polos", label:"Polos", desc:"Kartu mengkilap asal" },
-    { id:"anime", label:"Anime Berkilau", desc:"Kimono, sakura & glitter", src:"assets/dompet/anime-berkilau.jpg", overlay:0.2, sparkle:true },
     { id:"fuji", label:"Fuji Sakura", desc:"Pagoda & pantulan danau fajar", src:"assets/dompet/fuji-sakura.jpg", overlay:0.24 },
     { id:"koi", label:"Koi Ombak", desc:"Ukiran tembaga-sage di metal hitam", src:"assets/dompet/koi-ombak-ukiran.jpg", overlay:0.12 },
     { id:"topografi", label:"Topografi", desc:"Kontur Damascus tembaga-sage", src:"assets/dompet/topografi-tembaga.jpg", overlay:0.1 },
-    { id:"seigaiha", label:"Seigaiha Foil", desc:"Ombak foil penuh permukaan", svg:"seigaiha", overlay:0.08 },
-    { id:"guilloche", label:"Guilloche Metal", desc:"Roset ukiran garis halus", svg:"guilloche", overlay:0.08 },
     { id:"batik-mega-mendung", label:"Batik Mega Mendung", desc:"Awan indigo berlapis khas Cirebon", src:"assets/dompet/batik-mega-mendung.webp", overlay:0.28 },
-    { id:"batik-kawung", label:"Batik Kawung", desc:"Kawung sogan di dasar hitam pekat", src:"assets/dompet/batik-kawung.webp", overlay:0.22 },
     { id:"ombak-besar", label:"Ombak Besar", desc:"Gelombang prusia & Fuji di kejauhan", src:"assets/dompet/ombak-besar.webp", overlay:0.18 },
     { id:"fuji-malam", label:"Fuji Malam", desc:"Bulan purnama & pantulan danau", src:"assets/dompet/fuji-malam.webp", overlay:0.14 },
     { id:"hiu-chibi", label:"Hiu Chibi", desc:"Hiu lucu grin bergigi, biru pastel", src:"assets/dompet/hiu-chibi.webp", overlay:0.08 },
@@ -4149,12 +4142,6 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
   $id("edClose").addEventListener("click", closeEditor);
   $id("edDone").addEventListener("click", closeEditor);
   backdropEl.addEventListener("click", closeEditor);
-  $id("edClear").addEventListener("click", function(){
-    decos[edIdx].design = "polos";
-    applyDeco(edIdx);
-    renderEditor();
-    showToast("Hiasan " + WALLETS[edIdx].name + " dibersihkan, kembali polos.");
-  });
   document.addEventListener("keydown", function(e){
     if (e.key === "Escape" && !editorEl.hidden) closeEditor();
   });
