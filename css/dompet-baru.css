@@ -520,3 +520,22 @@ html[data-skin="brutal"] .dw .editor .btn.primary{background:#f0b90b; color:#1c1
 .dw .total{display:none;}
 .dw footer{display:none;}
 .dw .stage{height:486px; margin-top:4px;}
+
+/* ===== Dua tombol kecil mode+tema (vonis Gmr 19 Des 23:12) =====
+   Mode satu tombol toggle, tema satu tombol cycle; baris kontrol
+   42px -> 26px dan ruang kosong di atas dompet dipadatkan.
+   Area sentuh tetap ~42px lewat ::after, visualnya kecil. */
+.dw{padding-top:0;}
+.dw .controlbar{height:26px;}
+.dw .mini-btn{position:relative; appearance:none; border:1px solid var(--panel-line);
+    background:#1b1511; color:var(--ink); font:inherit; font-size:11.5px; font-weight:800;
+    height:26px; padding:0 10px; border-radius:999px; cursor:pointer;
+    display:flex; align-items:center; gap:6px;}
+.dw .mini-btn::after{content:""; position:absolute; left:0; right:0; top:-8px; bottom:-8px;}
+.dw .mini-btn:active{background:var(--accent-soft);}
+.dw .mini-btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+.dw .mini-btn i{width:10px; height:10px; border-radius:50%; display:block; flex:none;}
+.dw .mini-btn i[data-set="tembaga"]{background:#d08a54;}
+.dw .mini-btn i[data-set="sage"]{background:#9db38f;}
+.dw .mini-btn i[data-set="frost"]{background:#a8c3d4;}
+.dw .stage{margin-top:0;}
