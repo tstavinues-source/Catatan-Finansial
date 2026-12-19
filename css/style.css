@@ -1052,3 +1052,45 @@ html[data-skin="brutal"] [data-ikon] > img.ikon-tema-img {
 html.aura-reduce-motion #aura-dock, html.aura-reduce-motion .dock-ind,
 html.aura-reduce-motion .dock-tab, html.aura-reduce-motion .dock-label { transition: none !important; }
 html.aura-reduce-motion .dock-tab.on svg { animation: none !important; }
+
+/* ===== Panel Dompet Saya (selaras mockup dashboard 19 Des 2026) =====
+   Panggung gelap komponen menyatu sebagai kartu dasbor: bingkai hitam
+   tebal, bayangan offset, strip TUNAI/BANK di dalam panel. */
+.dompet-panel{
+    position:relative; z-index:30;
+    background:
+      radial-gradient(110% 55% at 50% -8%, rgba(240,185,11,.13), transparent 60%),
+      linear-gradient(180deg,#1b1510,#120d09);
+    border:2.5px solid #16120a; border-radius:26px;
+    box-shadow:6px 6px 0 #16120a;
+    padding:14px 12px 12px; color:#f3eadf;
+}
+.dompet-ratio{ margin:12px 4px 2px; }
+.dompet-ratio-track{
+    display:flex; height:11px; border-radius:99px; overflow:hidden;
+    border:1.5px solid rgba(246,238,218,.35);
+}
+.dompet-ratio-labels{
+    display:flex; justify-content:space-between; gap:10px; margin-top:7px;
+    font-size:11px; font-weight:800; letter-spacing:.1em; color:#cdbb98;
+    font-variant-numeric:tabular-nums;
+}
+.dompet-ratio-labels b{ color:#f6eeda; letter-spacing:0; }
+
+/* Net Worth kulit brutal = kartu mockup: latar krem-kelabu bergaris
+   kuning, angka hitam pekat (sebelumnya putih di atas krem, tak terbaca). */
+html[data-skin="brutal"] .living-core{
+    background:
+      linear-gradient(115deg, transparent 0 46%, rgba(240,230,120,.85) 46% 52%, transparent 52% 100%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 2px, transparent 2px 7px),
+      linear-gradient(150deg,#c9c2ae,#a9a28c 60%,#bdb59c);
+    border:2.5px solid #16120a; border-radius:24px;
+    box-shadow:6px 6px 0 #16120a;
+}
+html[data-skin="brutal"] .living-core .hero-art,
+html[data-skin="brutal"] .living-core .hero-shade{ display:none; }
+html[data-skin="brutal"] .living-core .nw-angka{
+    color:#17130a !important; text-shadow:none !important;
+    font-family:'Archivo',sans-serif; font-weight:900; letter-spacing:-.02em;
+}
+html[data-skin="brutal"] .living-core p{ color:#3d382b !important; text-shadow:none !important; }

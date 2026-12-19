@@ -387,6 +387,8 @@ window.reCalculateAll = function() {
     AuraUtils.safeDOM('dash-split-bank', el => el.style.width = `${100 - cashSplitPct}%`);
     AuraUtils.safeDOM('dash-split-cash-pct', el => el.innerText = `${cashSplitPct}%`);
     AuraUtils.safeDOM('dash-split-bank-pct', el => el.innerText = `${100 - cashSplitPct}%`);
+    AuraUtils.safeDOM('dash-split-cash-amt', el => el.innerText = window.formatAuraCurrencyCompact(totalCashBal));
+    AuraUtils.safeDOM('dash-split-bank-amt', el => el.innerText = window.formatAuraCurrencyCompact(totalCashlessBal));
 
     const limitVal = AuraUtils.convertCurrency(AuraState.data.monthlyBudget || 0, AuraState.data.monthlyBudgetCurrency || (AuraState.data.settings && AuraState.data.settings.currency));
     // Limit berlaku untuk PENGELUARAN PRIBADI (keputusan pemilik 2026-10-30):

@@ -476,3 +476,45 @@
 .dw .avatar video{ display:none; }
 .dw .avatar img.avatar-still{ display:block; }
 }
+
+/* ===== Selaras mockup dashboard (19 Des 2026) ===== */
+.dw header{justify-content:flex-end; min-height:34px;}
+.dw .modebar{margin-top:4px;}
+.dw .stage{height:562px; margin-top:2px;}
+.dw .total{top:6px; left:4px; right:4px;}
+.dw .total .amount{display:none;}
+.dw .total .label{color:#a08b6d; text-transform:none; letter-spacing:.02em; font-size:13px;}
+.dw .total .hint{font-size:13px; color:#b8a893;}
+.dw .total-mini{opacity:1; visibility:visible;}
+.dw .total-mini .tm-label{color:#a08b6d;}
+.dw .total-mini .tm-amount{color:#f6eeda;}
+.dw .detail{left:0; right:0;}
+.dw footer .hint{color:#b8a893;}
+
+/* Editor Hias di kulit terang (brutal): bahasa dashboard krem,
+   bukan lembar gelap penuh. Pratinjau kartu tetap gelap. */
+html[data-skin="brutal"] .dw .editor{
+    background:linear-gradient(180deg,#fffdf4,#f4ecd9); color:#1a150c;
+    border:2.5px solid #16120a; border-bottom:0;
+}
+html[data-skin="brutal"] .dw .editor .grab{background:#c9b98f;}
+html[data-skin="brutal"] .dw .editor .ed-cap,
+html[data-skin="brutal"] .dw .editor .cap{color:#6f6450;}
+html[data-skin="brutal"] .dw .ed-close{border:2px solid #16120a; color:#1a150c; background:#fffdf4;}
+html[data-skin="brutal"] .dw .thumb,
+html[data-skin="brutal"] .dw .avatar-opt{
+    background:#fffdf4; border:2px solid #16120a; color:#1a150c;
+    box-shadow:3px 3px 0 #16120a;
+}
+html[data-skin="brutal"] .dw .thumb .th-meta span,
+html[data-skin="brutal"] .dw .avatar-opt span{color:#6f6450;}
+html[data-skin="brutal"] .dw .thumb[aria-pressed="true"],
+html[data-skin="brutal"] .dw .avatar-opt[aria-pressed="true"]{
+    border-color:#16120a; box-shadow:3px 3px 0 #16120a, 0 0 0 2px #f0b90b;
+    background:#fdf3d7;
+}
+html[data-skin="brutal"] .dw .chip-btn{border:2px solid #16120a; color:#57503f; background:#fffdf4;}
+html[data-skin="brutal"] .dw .chip-btn[aria-pressed="true"]{background:#f0b90b; color:#1c1503;}
+html[data-skin="brutal"] .dw .slider-row label{color:#6f6450;}
+html[data-skin="brutal"] .dw .editor .btn.ghost{color:#1a150c; border:2px solid #16120a; background:#fffdf4;}
+html[data-skin="brutal"] .dw .editor .btn.primary{background:#f0b90b; color:#1c1503; border:2px solid #16120a; box-shadow:3px 3px 0 #16120a;}

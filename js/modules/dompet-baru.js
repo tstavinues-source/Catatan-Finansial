@@ -99,7 +99,6 @@ function template(DATA) {
   }).join('');
   return '' +
   '<header>' +
-    '<h1>Dompet &amp; Rekening</h1>' +
     '<div class="accents" role="group" aria-label="Pilih tema aksen dompet kulit">' +
       '<button type="button" data-set="tembaga" aria-pressed="true"><i></i>Tembaga</button>' +
       '<button type="button" data-set="sage" aria-pressed="false"><i></i>Sage</button>' +
@@ -127,7 +126,7 @@ function template(DATA) {
   '</div>' +
   '<main class="stage" id="dw-stage">' +
     '<section class="total" id="dw-total">' +
-      '<div class="label">Total saldo dompet</div>' +
+      '<div class="label">' + DATA.wallets.length + ' dompet, satu kantong</div>' +
       '<div class="amount" id="dw-totalAmount">0</div>' +
       '<div class="hint">' +
         '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>' +
