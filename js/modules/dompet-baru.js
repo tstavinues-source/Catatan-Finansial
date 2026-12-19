@@ -1,8 +1,7 @@
 /**
  * Komponen Dompet Saya baru (Kantong + Slide) — dipasang ke AuraFi
- * Aset gambar/video (24 berkas) disajikan Worker aurafi-dompet-aset
- * (Cloudflare KV) karena jalur push GitHub MCP hanya menerima teks
- * UTF-8; salinan aset ada di workspace Ren. Cache immutable 1 tahun.
+ * Aset gambar/video (24 berkas) same-origin di assets/dompet/
+ * (repo Catatan-Finansial, unggah web 19 Des 2026 commit 636987e).
  * produksi atas izin Gmr 19 Des 2026. Sumber: space
  * contoh-dompet-kantong-kulit yang disetujui bertahap sepanjang
  * 19 Des 2026 (dompet kulit tunai zipper+koin, kartu cashless
@@ -1516,16 +1515,16 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
   var cards = Array.prototype.slice.call(root.querySelectorAll(".card"));
   var CARD_DESIGNS = [
     { id:"polos", label:"Polos", desc:"Kartu mengkilap asal" },
-    { id:"anime", label:"Anime Berkilau", desc:"Kimono, sakura & glitter", src:"https://aurafi-dompet-aset.tstavinues.workers.dev/anime-berkilau.jpg", overlay:0.2, sparkle:true },
-    { id:"fuji", label:"Fuji Sakura", desc:"Pagoda & pantulan danau fajar", src:"https://aurafi-dompet-aset.tstavinues.workers.dev/fuji-sakura.jpg", overlay:0.24 },
-    { id:"koi", label:"Koi Ombak", desc:"Ukiran tembaga-sage di metal hitam", src:"https://aurafi-dompet-aset.tstavinues.workers.dev/koi-ombak-ukiran.jpg", overlay:0.12 },
-    { id:"topografi", label:"Topografi", desc:"Kontur Damascus tembaga-sage", src:"https://aurafi-dompet-aset.tstavinues.workers.dev/topografi-tembaga.jpg", overlay:0.1 },
+    { id:"anime", label:"Anime Berkilau", desc:"Kimono, sakura & glitter", src:"assets/dompet/anime-berkilau.jpg", overlay:0.2, sparkle:true },
+    { id:"fuji", label:"Fuji Sakura", desc:"Pagoda & pantulan danau fajar", src:"assets/dompet/fuji-sakura.jpg", overlay:0.24 },
+    { id:"koi", label:"Koi Ombak", desc:"Ukiran tembaga-sage di metal hitam", src:"assets/dompet/koi-ombak-ukiran.jpg", overlay:0.12 },
+    { id:"topografi", label:"Topografi", desc:"Kontur Damascus tembaga-sage", src:"assets/dompet/topografi-tembaga.jpg", overlay:0.1 },
     { id:"seigaiha", label:"Seigaiha Foil", desc:"Ombak foil penuh permukaan", svg:"seigaiha", overlay:0.08 },
     { id:"guilloche", label:"Guilloche Metal", desc:"Roset ukiran garis halus", svg:"guilloche", overlay:0.08 },
-    { id:"batik-mega-mendung", label:"Batik Mega Mendung", desc:"Awan indigo berlapis khas Cirebon", src:"https://aurafi-dompet-aset.tstavinues.workers.dev/batik-mega-mendung.webp", overlay:0.28 },
-    { id:"batik-kawung", label:"Batik Kawung", desc:"Kawung sogan di dasar hitam pekat", src:"https://aurafi-dompet-aset.tstavinues.workers.dev/batik-kawung.webp", overlay:0.22 },
-    { id:"ombak-besar", label:"Ombak Besar", desc:"Gelombang prusia & Fuji di kejauhan", src:"https://aurafi-dompet-aset.tstavinues.workers.dev/ombak-besar.webp", overlay:0.18 },
-    { id:"fuji-malam", label:"Fuji Malam", desc:"Bulan purnama & pantulan danau", src:"https://aurafi-dompet-aset.tstavinues.workers.dev/fuji-malam.webp", overlay:0.14 }
+    { id:"batik-mega-mendung", label:"Batik Mega Mendung", desc:"Awan indigo berlapis khas Cirebon", src:"assets/dompet/batik-mega-mendung.webp", overlay:0.28 },
+    { id:"batik-kawung", label:"Batik Kawung", desc:"Kawung sogan di dasar hitam pekat", src:"assets/dompet/batik-kawung.webp", overlay:0.22 },
+    { id:"ombak-besar", label:"Ombak Besar", desc:"Gelombang prusia & Fuji di kejauhan", src:"assets/dompet/ombak-besar.webp", overlay:0.18 },
+    { id:"fuji-malam", label:"Fuji Malam", desc:"Bulan purnama & pantulan danau", src:"assets/dompet/fuji-malam.webp", overlay:0.14 }
   ];
   var LEATHER_DESIGNS = [
     { id:"polos", label:"Polos", desc:"Kulit matte asal" },
@@ -2125,10 +2124,10 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
   var editorOpen = false;
   var avatarState = new Array(N + 1).fill(null);
   function avatarVideoHTML(webm, poster){
-    return '<video src="https://aurafi-dompet-aset.tstavinues.workers.dev/' + webm + '" poster="https://aurafi-dompet-aset.tstavinues.workers.dev/' + poster + '" ' +
+    return '<video src="assets/dompet/' + webm + '" poster="assets/dompet/' + poster + '" ' +
       'loop muted playsinline webkit-playsinline preload="none" disablepictureinpicture ' +
       'tabindex="-1" aria-hidden="true"></video>' +
-      '<img class="avatar-still" src="https://aurafi-dompet-aset.tstavinues.workers.dev/' + poster + '" alt="" />';
+      '<img class="avatar-still" src="assets/dompet/' + poster + '" alt="" />';
   }
   /* delapan karakter yang bisa dipilih per kartu cashless di editor
      Hias; pilihan tersimpan per kartu (cardAvatar) dan berlaku di
@@ -3987,7 +3986,7 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
         b.setAttribute("aria-label", "Pasang avatar " + av.name + " (" + av.desc.toLowerCase() + ") pada " + WALLETS[i].name);
         var art = document.createElement("span"); art.className = "ao-art";
         var im = document.createElement("img");
-        im.src = "https://aurafi-dompet-aset.tstavinues.workers.dev/" + av.poster; im.alt = ""; im.loading = "lazy";
+        im.src = "assets/dompet/" + av.poster; im.alt = ""; im.loading = "lazy";
         art.appendChild(im);
         var nm = document.createElement("b"); nm.textContent = av.name;
         var ds = document.createElement("span"); ds.textContent = av.desc;
