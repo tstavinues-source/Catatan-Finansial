@@ -59,6 +59,13 @@ let initialDataArrived = { transactions: false, settings: false, goals: false, d
 let pollTimer = null;
 let currentUserId = null;
 
+// Nomor rekening versi aman (20 Des 2026): hanya last4 yang di-cache
+// di memori modul ini (tidak pernah masuk AuraState.data, jadi tidak
+// ikut ekspor/backup dan tidak terbaca konektor MCP). Nomor penuh
+// tidak di-cache di mana pun; diambil segar saat user menekan Lihat.
+let acctLast4Cache = null;      // { legacyWalletId: last4 } | null = belum diambil
+let acctLast4Promise = null;
+
 const forceUIRender = () => {
     const renderers = ['renderDashboard', 'renderTransactions', 'renderAnalytics', 'renderBudgets', 'renderTrash', 'renderDebts'];
     renderers.forEach(fn => {
@@ -986,7 +993,80 @@ export const SupabaseService = {
         if (!uuid) throw new Error("Dompet tidak ditemukan: " + id);
         const { error } = await sb.from('wallets').delete().eq('id', uuid);
         if (error) fail(error, 'Menghapus dompet');
+        if (acctLast4Cache) delete acctLast4Cache[String(id)];
         await loadWallets();
+    },
+
+    // --- Nomor rekening (tabel terpisah wallet_account_numbers) ---
+    // Dashboard hanya mengambil wallet_id + last4. RLS membatasi ke
+    // baris milik user sendiri (auth.uid() = user_id); anon tidak
+    // punya grant sama sekali.
+    peekWalletAccountLast4: function () {
+        return acctLast4Cache;
+    },
+
+    getWalletAccountLast4: async function () {
+        if (acctLast4Cache) return acctLast4Cache;
+        if (acctLast4Promise) return acctLast4Promise;
+        acctLast4Promise = (async () => {
+            const { data, error } = await sb.from('wallet_account_numbers')
+                .select('wallet_id,last4');
+            if (error) fail(error, 'Memuat nomor rekening');
+            const map = {};
+            (data || []).forEach(row => {
+                const legacy = ctx.walletLegacyByUuid.get(row.wallet_id) || row.wallet_id;
+                map[legacy] = row.last4;
+            });
+            acctLast4Cache = map;
+            return map;
+        })();
+        try { return await acctLast4Promise; }
+        finally { acctLast4Promise = null; }
+    },
+
+    // Nomor penuh: diambil segar dari server hanya atas permintaan
+    // eksplisit user (tombol Lihat / membuka form Kelola), tidak
+    // disimpan ke cache, localStorage, atau AuraState.
+    revealWalletAccountNumber: async function (legacyId) {
+        this._checkAuth();
+        const uuid = ctx.walletUuidByLegacy.get(String(legacyId)) || (isUuid(legacyId) ? legacyId : null);
+        if (!uuid) return null;
+        const { data, error } = await sb.from('wallet_account_numbers')
+            .select('account_number').eq('wallet_id', uuid).maybeSingle();
+        if (error) fail(error, 'Memuat nomor rekening');
+        return data ? data.account_number : null;
+    },
+
+    // Simpan/ubah/hapus nomor rekening satu dompet. Kosong = hapus.
+    // last4 dihitung dari 4 karakter alfanumerik terakhir.
+    saveWalletAccountNumber: async function (legacyId, raw) {
+        this._checkAuth();
+        const uuid = ctx.walletUuidByLegacy.get(String(legacyId)) || (isUuid(legacyId) ? legacyId : null);
+        if (!uuid) throw new Error("Dompet tidak ditemukan: " + legacyId);
+        const value = String(raw == null ? '' : raw).trim();
+        if (!value) {
+            const { error } = await sb.from('wallet_account_numbers')
+                .delete().eq('wallet_id', uuid);
+            if (error) fail(error, 'Menghapus nomor rekening');
+            if (acctLast4Cache) delete acctLast4Cache[String(legacyId)];
+            return null;
+        }
+        const alnum = value.replace(/[^A-Za-z0-9]/g, '');
+        if (!/^[A-Za-z0-9 -]{4,24}$/.test(value) || alnum.length < 4) {
+            throw new Error("Nomor rekening tidak valid (4–24 karakter huruf/angka/strip/spasi).");
+        }
+        const last4 = alnum.slice(-4);
+        const { error } = await sb.from('wallet_account_numbers').upsert({
+            wallet_id: uuid,
+            user_id: currentUserId,
+            account_number: value,
+            last4: last4,
+            updated_at: new Date().toISOString()
+        }, { onConflict: 'wallet_id' });
+        if (error) fail(error, 'Menyimpan nomor rekening');
+        if (!acctLast4Cache) acctLast4Cache = {};
+        acctLast4Cache[String(legacyId)] = last4;
+        return last4;
     },
 
     // --- Tujuan tabungan ---

@@ -7,6 +7,7 @@ import { AuraState } from '../core/state.js';
 import { AuraUtils } from '../core/utils.js';
 import { APP_CONFIG } from '../config/constants.js';
 import { CategoryManager } from '../modules/categories.js';
+import { SupabaseService } from '../services/supabase.js';
 
 // ============================================================================
 // 💥 TOMBOL NUKLIR (Ketik window.BasmiHantuMutasi() di Eruda Console)
@@ -322,6 +323,17 @@ window.reCalculateAll = function() {
             const ids = Object.keys(wallets);
             if (!mount || !ids.length || typeof window.renderDompetBaru !== 'function') throw new Error('komponen belum siap');
             const disp = AuraState.system?.displayCurrency || 'JPY';
+            // Nomor rekening versi aman: dashboard hanya membawa last4
+            // per dompet; nomor penuh diambil komponen lewat callback
+            // revealAccount saat user menekan Lihat, tidak pernah ikut
+            // payload awal. Cache belum ada -> ambil sekali lalu render
+            // ulang (cache terisi sebelum render ulang, tidak berputar).
+            const acctLast4 = SupabaseService.peekWalletAccountLast4();
+            if (!acctLast4) {
+                SupabaseService.getWalletAccountLast4()
+                    .then(function () { if (typeof window.renderDashboard === 'function') window.renderDashboard(); })
+                    .catch(function () { /* tanpa nomor rekening, kartu tetap normal */ });
+            }
             const avatarByName = { hirogin: 'ruru', yuucho: 'koko', yucho: 'koko', paypay: 'kiko' };
             const avatarCycle = ['bimo', 'pandi', 'pipo', 'boni', 'wulan', 'ruru', 'koko', 'kiko'];
             const sorted = ids.slice().sort(function (a, b) {
@@ -360,6 +372,7 @@ window.reCalculateAll = function() {
                     sub: w.type === 'cashless' ? 'Rekening digital' : 'Tunai fisik',
                     balance: walletBalances[wId] || 0,
                     tx: tx,
+                    last4: (acctLast4 && acctLast4[wId]) || null,
                     avatarDefault: avatarByName[nameKey] || avatarCycle[hash % avatarCycle.length]
                 };
             });
@@ -370,7 +383,10 @@ window.reCalculateAll = function() {
                 displayCurrency: disp,
                 cashYen: AuraUtils.convertCurrency(cashBalDisp, disp, 'JPY'),
                 cashRp: AuraUtils.convertCurrency(cashBalDisp, disp, 'IDR'),
-                holder: profile.nickname || profile.fullName || ''
+                holder: profile.nickname || profile.fullName || '',
+                revealAccount: function (walletId) {
+                    return SupabaseService.revealWalletAccountNumber(walletId);
+                }
             });
             if (!ok) throw new Error('render gagal');
             if (grid) grid.style.display = 'none';

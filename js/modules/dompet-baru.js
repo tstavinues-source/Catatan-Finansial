@@ -70,6 +70,9 @@ function leatherCard(w) {
     '</div>' +
     '<div class="strip"><div><div class="name">' + esc(w.name) + '</div>' +
     '<div class="sub">Tunai</div></div><div class="bal"></div></div>' +
+    /* nomor rekening versi aman: hanya 4 digit terakhir, di bawah
+       muka dompet (strip kantong tidak ikut) */
+    '<div class="acct-num num">' + (w.last4 ? '••••&nbsp;' + esc(w.last4) : '') + '</div>' +
     '<div class="wallet-stitch" aria-hidden="true"></div>' +
     '<div class="wallet-deboss" aria-hidden="true">AURAFI<small>Kulit matte</small></div>' +
   '</article>';
@@ -77,7 +80,9 @@ function leatherCard(w) {
 
 function cashlessCard(w, i, holder) {
   const v = VARIANTS[(i - 1) % VARIANTS.length];
-  const last4 = String(1000 + ((i * 1373) % 9000));
+  /* nomor rekening versi aman: hanya 4 digit terakhir asli dari
+     payload (last4); tanpa nomor tersimpan, barisnya kosong */
+  const last4 = w.last4 ? String(w.last4) : '';
   return '<article class="card ' + v + '" data-i="' + i + '" aria-hidden="true" data-label="' + esc(w.name) + '">' +
     ART[(i - 1) % ART.length] +
     '<div class="grain"></div><div class="shine"></div><div class="notch"></div>' +
@@ -85,7 +90,7 @@ function cashlessCard(w, i, holder) {
     '<div class="sub">' + esc(w.sub) + '</div></div><div class="bal"></div></div>' +
     '<div class="face"><div class="row"><div class="chip' + (v === 'hirogin' ? '' : ' silver') + '"></div>' +
     '<svg class="waves" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 8.5a5 5 0 0 1 0 7"/><path d="M9.5 6a8.5 8.5 0 0 1 0 12"/><path d="M13 3.5a12 12 0 0 1 0 17"/></svg></div>' +
-    '<div class="num">••••&nbsp;&nbsp;••••&nbsp;&nbsp;••••&nbsp;&nbsp;' + last4 + '</div>' +
+    '<div class="num">' + (last4 ? '••••&nbsp;&nbsp;••••&nbsp;&nbsp;••••&nbsp;&nbsp;' + esc(last4) : '') + '</div>' +
     '<div class="foot"><span class="holder">' + esc(holder || '') + '</span>' +
     '<span class="brand">AuraFi<small>' + esc(w.name) + '</small></span></div></div>' +
     '<span class="avatar diam" aria-hidden="true"></span>' +
@@ -119,6 +124,14 @@ function template(DATA) {
       '<div class="odometer" id="dw-odometer" aria-label="Saldo dompet terpilih"></div></div>' +
       '<div class="dname"><span id="dw-detailName">—</span><small>Mutasi terakhir</small></div></div>' +
       '<div class="tx" id="dw-txList"></div>' +
+      /* nomor rekening versi aman: tersamar bawaan, nomor penuh
+         hanya sesudah Lihat dan menyembunyi sendiri */
+      '<div class="acct" id="dw-acct" hidden>' +
+        '<span class="acct-label">No. Rekening</span>' +
+        '<span class="acct-val" id="dw-acctVal"></span>' +
+        '<button type="button" class="acct-btn" id="dw-acctBtn">Lihat</button>' +
+        '<button type="button" class="acct-btn" id="dw-acctCopy" hidden>Salin</button>' +
+      '</div>' +
       '<div class="actions">' +
         '<button type="button" class="btn primary" id="dw-btnTransfer" aria-label="Mutasi antar dompet">' +
           '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 12 4 4-4 4"/><path d="M21 16H7"/></svg>Mutasi</button>' +
@@ -3080,6 +3093,7 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
   }
   function setSlideDetail(open){
     if (mode !== "slide") { slideDetail = false; return; }
+    if (!open) hideAccount();
     slideDetail = !!open;
     if (slideDetail){ fillDetail(slideIndex); actionsEl.classList.add("on"); }
     if (!pocketHidden) setStageH(slideDetail ? openStageH() : slideClosedStageH());
@@ -3383,8 +3397,81 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
     prevDigits = digits.map(Number);
   }
   var filledIdx = -1;
+  /* --- nomor rekening versi aman ---
+     Rincian hanya membawa last4 dari payload. Nomor penuh diambil
+     lewat DATA.revealAccount(id) saat Lihat ditekan, ditampilkan
+     sebentar, lalu dibuang dari memori: auto-hide 15 detik, dan
+     langsung saat rincian ditutup/geser kartu/mode Sembunyi/pindah
+     mode/data diperbarui. Tidak pernah masuk localStorage/PREFS. */
+  var acctEl = $id("acct"), acctValEl = $id("acctVal"),
+      acctBtn = $id("acctBtn"), acctCopyBtn = $id("acctCopy");
+  var acctFull = null, acctTimer = null, acctIdx = -1;
+  function acctMasked(i){
+    if (!WALLETS[i] || !WALLETS[i].last4) return "";
+    return pocketHidden ? "••••  ••••" : "••••  " + WALLETS[i].last4;
+  }
+  function syncAcctRow(){
+    var i = filledIdx;
+    if (!acctEl) return;
+    if (i < 0 || !WALLETS[i] || !WALLETS[i].last4){
+      acctEl.hidden = true;
+      return;
+    }
+    acctEl.hidden = false;
+    if (acctFull && acctIdx === i && !pocketHidden){
+      acctValEl.textContent = acctFull;
+      acctBtn.textContent = "Sembunyikan";
+      acctBtn.hidden = false;
+      acctCopyBtn.hidden = false;
+    } else {
+      acctValEl.textContent = acctMasked(i);
+      acctBtn.textContent = "Lihat";
+      acctBtn.hidden = pocketHidden;
+      acctCopyBtn.hidden = true;
+    }
+  }
+  function hideAccount(){
+    if (acctTimer){ clearTimeout(acctTimer); acctTimer = null; }
+    acctFull = null; acctIdx = -1;
+    syncAcctRow();
+  }
+  if (acctBtn) acctBtn.addEventListener("click", function(){
+    if (acctFull){ hideAccount(); return; }
+    var i = filledIdx;
+    if (i < 0 || pocketHidden || !WALLETS[i] || !WALLETS[i].last4) return;
+    if (typeof DATA.revealAccount !== "function") return;
+    acctBtn.disabled = true;
+    DATA.revealAccount(WALLETS[i].id).then(function(full){
+      acctBtn.disabled = false;
+      /* rincian sudah pindah/ditutup selama mengambil: buang */
+      if (!full || filledIdx !== i || pocketHidden) return;
+      acctFull = String(full); acctIdx = i;
+      syncAcctRow();
+      if (acctTimer) clearTimeout(acctTimer);
+      acctTimer = setTimeout(hideAccount, 15000);
+    }).catch(function(){
+      acctBtn.disabled = false;
+      showToast("Nomor rekening gagal dimuat.");
+    });
+  });
+  if (acctCopyBtn) acctCopyBtn.addEventListener("click", function(){
+    if (!acctFull) return;
+    var done = function(){ showToast("Nomor rekening disalin."); };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(acctFull).then(done).catch(function(){});
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = acctFull;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { /* abaikan */ }
+      ta.remove();
+    }
+  });
   function fillDetail(i){
     if (i === filledIdx) return;
+    hideAccount();
     filledIdx = i;
     if (mode === "slide"){ slideIndex = i; updateDots(); }
     detailNameEl.textContent = WALLETS[i].name;
@@ -3394,6 +3481,7 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
         '<span class="what"><b>' + esc(t.what) + '</b><span>' + esc(t.when) + '</span></span>' +
         '<span class="amt ' + (t.amt >= 0 ? "in" : "out") + '">' + (pocketHidden ? "\u2022\u2022\u2022" : (t.amt >= 0 ? "+" : "\u2212") + walletFmt(i, t.amt)) + '</span></div>';
     }).join("") : '<div class="row"><span class="what"><b>Belum ada mutasi</b><span>Mutasi dompet ini akan tampil di sini</span></span></div>';
+    syncAcctRow();
   }
 
   function openWallet(i, velY){
@@ -3413,6 +3501,7 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
     wake();
   }
   function closeWallet(velY){
+    hideAccount();
     isOpen = false; blendTarget = 0;
     if (active === 0) charmImpulse(-1.1);
     if (velY) blendV = clamp(-velY / 900, -2.2, 0.4);
@@ -3469,7 +3558,14 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
      mutasi, pratinjau Hias, dan label aksesibilitas */
   function syncMask(){
     balEls.forEach(function(el, i){ if (el) el.textContent = pocketHidden ? balMask(i) : balOrig[i]; });
-    numEls.forEach(function(el, i){ if (el) el.textContent = pocketHidden ? "••••  ••••  ••••  ••••" : numOrig[i]; });
+    numEls.forEach(function(el, i){
+      if (!el) return;
+      /* tanpa nomor tersimpan tetap kosong; mode Sembunyi ikut
+         menyamarkan 4 digit terakhir di muka kartu */
+      el.textContent = !numOrig[i] ? "" : (pocketHidden
+        ? (i === 0 ? "••••  ••••" : "••••  ••••  ••••  ••••")
+        : numOrig[i]);
+    });
     var ta = $id("totalAmount");
     var tm = $id("totalMini");
     if (ta) ta.textContent = totalText();
@@ -3494,6 +3590,7 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
   }
   function setPocketHidden(next){
     if (next === pocketHidden) return;
+    if (next) hideAccount();
     PREFS.hidden = next; savePrefs();
     finishCashSwap(); /* sembunyi di tengah ganti kurs: selesaikan dulu */
     pendingCelebrate = -1;
@@ -3656,6 +3753,7 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
   function setMode(m){
     PREFS.mode = m; savePrefs();
     if (m === mode) return;
+    hideAccount();
     mode = m;
     root.setAttribute("data-mode", m);
     syncModeBtn();
@@ -4533,6 +4631,15 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
       WALLETS[i].balance = w.balance;
       WALLETS[i].tx = w.tx;
       WALLETS[i].name = w.name;
+      WALLETS[i].last4 = w.last4 || null;
+    });
+    /* 4 digit terakhir di muka kartu mengikuti data terbaru;
+       nomor penuh yang sedang tampil dibuang */
+    hideAccount();
+    numOrig = numEls.map(function(el, i){
+      if (!WALLETS[i] || !WALLETS[i].last4) return "";
+      return i === 0 ? "••••  " + WALLETS[i].last4
+        : "••••  ••••  ••••  " + WALLETS[i].last4;
     });
     CASH.yen.balance = next.cashYen;
     CASH.rupiah.balance = next.cashRp;

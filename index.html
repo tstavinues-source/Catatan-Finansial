@@ -1348,6 +1348,11 @@ Jangan daftarkan Supabase langsung sebagai konektor API — jalur itu memang dit
                         <option value="tunai">Tunai (Uang Fisik / Celengan Kas)</option>
                     </select>
                 </div>
+                <div>
+                    <label class="text-[10px] uppercase tracking-widest text-[var(--text-muted)] mb-1 block font-bold">Nomor Rekening (Opsional)</label>
+                    <input type="text" id="wallet-form-account" class="v-input w-full rounded-xl p-3 text-sm outline-none font-mono" placeholder="Cth: 1234567890" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="24">
+                    <p class="text-[8px] text-[var(--text-muted)] mt-1 italic">Yang tampil di kartu hanya 4 digit terakhir; nomor penuh hanya muncul saat kamu menekan Lihat. Kosongkan untuk menghapus. Jangan isi PIN/kata sandi bank.</p>
+                </div>
                 <div id="wallet-form-initial-container">
                     <label class="text-[10px] uppercase tracking-widest text-[var(--text-muted)] mb-1 block font-bold">Saldo Awal (Modal Awal)<span id="wallet-form-initial-unit"></span></label>
                     <input type="text" inputmode="numeric" id="wallet-form-initial" class="v-input w-full rounded-xl p-3 text-sm outline-none font-mono text-accent font-bold" value="0">

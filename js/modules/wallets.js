@@ -26,6 +26,7 @@ export const WalletManager = {
         AuraUtils.safeDOM('wallet-form-name', el => el.value = '');
         AuraUtils.safeDOM('wallet-form-type', el => el.value = 'cashless');
         AuraUtils.safeDOM('wallet-form-initial', el => el.value = '0');
+        AuraUtils.safeDOM('wallet-form-account', el => { el.value = ''; el.placeholder = 'Cth: 1234567890'; });
         
         AuraUtils.safeDOM('wallet-form-initial-container', el => el.style.display = 'block');
         AuraUtils.safeDOM('wallet-form-title', el => el.innerText = 'Akun Dompet Baru');
@@ -40,7 +41,22 @@ export const WalletManager = {
         AuraUtils.safeDOM('wallet-form-id', el => el.value = id);
         AuraUtils.safeDOM('wallet-form-name', el => el.value = wallet.name);
         AuraUtils.safeDOM('wallet-form-type', el => el.value = wallet.type);
-        
+        // Nomor rekening: diambil segar dari server untuk form ini saja,
+        // tidak disimpan di AuraState/localStorage.
+        AuraUtils.safeDOM('wallet-form-account', el => { el.value = ''; el.placeholder = 'Memuat…'; });
+        SupabaseService.revealWalletAccountNumber(id)
+            .then(num => {
+                const idEl = document.getElementById('wallet-form-id');
+                if (!idEl || idEl.value !== id) return; // form sudah pindah dompet
+                AuraUtils.safeDOM('wallet-form-account', el => {
+                    el.value = num || '';
+                    el.placeholder = 'Cth: 1234567890';
+                });
+            })
+            .catch(() => {
+                AuraUtils.safeDOM('wallet-form-account', el => { el.placeholder = 'Cth: 1234567890'; });
+            });
+
         AuraUtils.safeDOM('wallet-form-initial-container', el => el.style.display = 'none');
         AuraUtils.safeDOM('wallet-form-title', el => el.innerText = 'Edit Parameter Dompet');
 
@@ -57,9 +73,19 @@ export const WalletManager = {
         const name = nameEl ? nameEl.value.trim() : '';
         const type = typeEl ? typeEl.value : 'cashless';
         const initialBalance = initEl ? (AuraUtils.parseNominal(initEl.value) || 0) : 0;
+        const acctEl = document.getElementById('wallet-form-account');
+        const accountNumber = acctEl ? acctEl.value.trim() : '';
 
         if(!name) {
             if(window.showToast) window.showToast("Instruksi ditolak: Nama dompet wajib diisi!", true);
+            return;
+        }
+
+        // Nomor rekening opsional; kosong = hapus. Validasi longgar,
+        // dan tidak pernah menerima PIN/kata sandi (tidak ada fieldnya).
+        if(accountNumber && (!/^[A-Za-z0-9 -]{4,24}$/.test(accountNumber)
+            || accountNumber.replace(/[^A-Za-z0-9]/g, '').length < 4)) {
+            if(window.showToast) window.showToast("Nomor rekening tidak valid (4–24 karakter huruf/angka/strip/spasi).", true);
             return;
         }
 
@@ -128,8 +154,18 @@ export const WalletManager = {
             if(!AuraState.data.wallets) AuraState.data.wallets = {};
             AuraState.data.wallets[walletId] = walletData;
 
+            // Nomor rekening disimpan terpisah (tabel sendiri), tidak
+            // masuk AuraState.data agar tidak ikut ekspor/MCP.
+            try {
+                await SupabaseService.saveWalletAccountNumber(walletId, accountNumber);
+            } catch(acctErr) {
+                console.error(acctErr);
+                if(window.showToast) window.showToast("Dompet tersimpan, tapi nomor rekening gagal disimpan.", true);
+            }
+
             if(typeof window.closeModal === 'function') window.closeModal('modal-wallet-form');
             this.renderList();
+            if(typeof window.renderDashboard === 'function') window.renderDashboard();
             
             if(window.showToast) window.showToast("Struktur Dompet berhasil disinkronisasi permanen!");
         } catch(e) {
