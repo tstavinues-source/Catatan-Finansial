@@ -1,6 +1,6 @@
 /**
  * Komponen Dompet Saya baru (Kantong + Slide) — dipasang ke AuraFi
- * Aset gambar/video (24 berkas) same-origin di assets/dompet/
+ * Aset gambar/video (34 berkas) same-origin di assets/dompet/
  * (repo Catatan-Finansial, unggah web 19 Des 2026 commit 636987e).
  * produksi atas izin Gmr 19 Des 2026. Sumber: space
  * contoh-dompet-kantong-kulit yang disetujui bertahap sepanjang
@@ -1503,7 +1503,17 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
     { id:"batik-mega-mendung", label:"Batik Mega Mendung", desc:"Awan indigo berlapis khas Cirebon", src:"assets/dompet/batik-mega-mendung.webp", overlay:0.28 },
     { id:"batik-kawung", label:"Batik Kawung", desc:"Kawung sogan di dasar hitam pekat", src:"assets/dompet/batik-kawung.webp", overlay:0.22 },
     { id:"ombak-besar", label:"Ombak Besar", desc:"Gelombang prusia & Fuji di kejauhan", src:"assets/dompet/ombak-besar.webp", overlay:0.18 },
-    { id:"fuji-malam", label:"Fuji Malam", desc:"Bulan purnama & pantulan danau", src:"assets/dompet/fuji-malam.webp", overlay:0.14 }
+    { id:"fuji-malam", label:"Fuji Malam", desc:"Bulan purnama & pantulan danau", src:"assets/dompet/fuji-malam.webp", overlay:0.14 },
+    { id:"hiu-chibi", label:"Hiu Chibi", desc:"Hiu lucu grin bergigi, biru pastel", src:"assets/dompet/hiu-chibi.webp", overlay:0.08 },
+    { id:"gadis-ungu", label:"Gadis Ungu", desc:"Chibi telinga kucing, ungu muda", src:"assets/dompet/gadis-ungu.webp", overlay:0.08 },
+    { id:"anak-oranye", label:"Anak Oranye", desc:"Chibi ceria melambai, biru pastel", src:"assets/dompet/anak-oranye.webp", overlay:0.08 },
+    { id:"daruma-putih", label:"Daruma Putih", desc:"Monster daruma mata hijau, biru langit", src:"assets/dompet/daruma-putih.webp", overlay:0.08 },
+    { id:"robot-kelinci", label:"Robot Kelinci", desc:"Robot telinga oranye di latar navy", src:"assets/dompet/robot-kelinci.webp", overlay:0.08 },
+    { id:"gadis-topi-merah", label:"Gadis Topi Merah", desc:"Chibi topi merah & bom mint lucu", src:"assets/dompet/gadis-topi-merah.webp", overlay:0.08 },
+    { id:"fuji-kota", label:"Fuji Kota", desc:"Fuji & jalan kota anime cerah", src:"assets/dompet/fuji-kota.webp", overlay:0.1 },
+    { id:"istana-maple", label:"Istana Maple", desc:"Istana ukiyo-e, maple & matahari merah", src:"assets/dompet/istana-maple.webp", overlay:0.08 },
+    { id:"senja-pelabuhan", label:"Senja Pelabuhan", desc:"Dermaga & perahu di senja oranye-ungu", src:"assets/dompet/senja-pelabuhan.webp", overlay:0.08 },
+    { id:"hutan-bambu", label:"Hutan Bambu", desc:"Bambu, torii merah & cahaya pagi", src:"assets/dompet/hutan-bambu.webp", overlay:0.08 }
   ];
   var LEATHER_DESIGNS = [
     { id:"polos", label:"Polos", desc:"Kulit matte asal" },
