@@ -109,6 +109,9 @@
         if (Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
         let el = e.target;
         if (el && el.tagName === "CANVAS") return;
+        // Dek dompet (Kantong/Slide) punya gestur horizontal sendiri:
+        // geseran di area panggung dompet tidak ikut memindah tab.
+        if (el && el.closest && el.closest("#dw-stage")) return;
         while (el && el !== container) {
           if (el.id && el.id.indexOf("view-") === 0) break;
           const ox = window.getComputedStyle(el).overflowX;

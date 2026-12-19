@@ -518,3 +518,15 @@ html[data-skin="brutal"] .dw .chip-btn[aria-pressed="true"]{background:#f0b90b; 
 html[data-skin="brutal"] .dw .slider-row label{color:#6f6450;}
 html[data-skin="brutal"] .dw .editor .btn.ghost{color:#1a150c; border:2px solid #16120a; background:#fffdf4;}
 html[data-skin="brutal"] .dw .editor .btn.primary{background:#f0b90b; color:#1c1503; border:2px solid #16120a; box-shadow:3px 3px 0 #16120a;}
+
+/* ===== Kontrol ramping satu baris (vonis Gmr 19 Des 22:37) =====
+   Tema/mode/mata uang tetap ada, tanpa tiga baris + keterangan:
+   kantong tampil jauh lebih atas. Total dobel Net Worth dihapus. */
+.dw .controlbar{display:flex; align-items:center; justify-content:space-between; gap:6px;}
+.dw .controlbar .seg button{min-height:34px; padding:0 13px; font-size:12.5px;}
+.dw .controlbar .accents button{min-height:34px; padding:0 9px;}
+.dw .controlbar .accents button i{width:11px; height:11px;}
+.dw .controlbar .cashseg button{min-height:34px; width:42px; font-size:13px;}
+.dw .total{display:none;}
+.dw footer{display:none;}
+.dw .stage{height:486px; margin-top:4px;}

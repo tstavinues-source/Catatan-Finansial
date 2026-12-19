@@ -97,40 +97,27 @@ function template(DATA) {
     return i === 0 ? leatherCard(w) : cashlessCard(w, i, DATA.holder);
   }).join('');
   return '' +
-  '<header>' +
-    '<div class="accents" role="group" aria-label="Pilih tema aksen dompet kulit">' +
-      '<button type="button" data-set="tembaga" aria-pressed="true"><i></i>Tembaga</button>' +
-      '<button type="button" data-set="sage" aria-pressed="false"><i></i>Sage</button>' +
-      '<button type="button" data-set="frost" aria-pressed="false"><i></i>Frost</button>' +
-    '</div>' +
-  '</header>' +
-  '<div class="modebar">' +
+  '<div class="controlbar">' +
     '<div class="seg" id="dw-modeSeg" data-mode="kantong" role="group" aria-label="Pilih mode tampilan dompet">' +
       '<span class="pill" aria-hidden="true"></span>' +
       '<button type="button" data-mode="kantong" aria-pressed="true">Kantong</button>' +
       '<button type="button" data-mode="slide" aria-pressed="false">Slide</button>' +
     '</div>' +
-    '<div class="total-mini" aria-hidden="true">' +
-      '<span class="tm-label">Total saldo</span>' +
-      '<span class="tm-amount" id="dw-totalMini">0</span>' +
+    '<div class="accents" role="group" aria-label="Pilih tema aksen dompet kulit">' +
+      '<button type="button" data-set="tembaga" aria-pressed="true" aria-label="Tema Tembaga" title="Tembaga"><i></i></button>' +
+      '<button type="button" data-set="sage" aria-pressed="false" aria-label="Tema Sage" title="Sage"><i></i></button>' +
+      '<button type="button" data-set="frost" aria-pressed="false" aria-label="Tema Frost" title="Frost"><i></i></button>' +
     '</div>' +
-  '</div>' +
-  '<div class="cashbar">' +
-    '<span class="cash-label">Tunai <b>' + esc(DATA.wallets[0].name) + '</b></span>' +
     '<div class="cashseg" id="dw-cashSeg" data-cur="yen" role="group" aria-label="Pilih mata uang tunai">' +
       '<span class="pill" aria-hidden="true"></span>' +
-      '<button type="button" data-cur="yen" aria-pressed="true"><span class="sym">¥</span>Yen</button>' +
-      '<button type="button" data-cur="rupiah" aria-pressed="false"><span class="sym">Rp</span>Rupiah</button>' +
+      '<button type="button" data-cur="yen" aria-pressed="true" aria-label="Tunai Yen" title="Yen"><span class="sym">¥</span></button>' +
+      '<button type="button" data-cur="rupiah" aria-pressed="false" aria-label="Tunai Rupiah" title="Rupiah"><span class="sym">Rp</span></button>' +
     '</div>' +
   '</div>' +
   '<main class="stage" id="dw-stage">' +
     '<section class="total" id="dw-total">' +
-      '<div class="label">' + DATA.wallets.length + ' dompet, satu kantong</div>' +
       '<div class="amount" id="dw-totalAmount">0</div>' +
-      '<div class="hint">' +
-        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>' +
-        '<span id="dw-totalHint">Tarik strip kartu, atau tekan kancing di kantong untuk menyembunyikan.</span>' +
-      '</div>' +
+      '<span id="dw-totalHint" hidden></span>' +
     '</section>' +
     '<div class="mouth" id="dw-mouth" aria-hidden="true"></div>' +
     cards +
@@ -183,7 +170,7 @@ function template(DATA) {
       '<button type="button" class="btn primary" id="dw-edDone">Selesai</button>' +
     '</div>' +
   '</section>' +
-  '<footer><span class="hint" id="dw-footHint">Semua saldo terbaca sekali lihat.</span></footer>';
+  '<footer hidden><span class="hint" id="dw-footHint"></span></footer>';
 }
 
 window.renderDompetBaru = function (DATA) {
@@ -3044,7 +3031,7 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
   var accentBtns = Array.prototype.slice.call(root.querySelectorAll(".accents button"));
   var cardRects = new Array(N).fill(null);
 
-  var STRIP = 64, POCKET_H = 208, OPEN_TOP = 36, SLIDE_TOP = 36;
+  var STRIP = 64, POCKET_H = 208, OPEN_TOP = 10, SLIDE_TOP = 10;
   var H = 600, cardH = 200, cardW = 340;
   var mode = "kantong", slideIndex = 0, slidePos = 0, slideVel = 0, slideDrag = null;
   var closedTop = [], peekTop = [], pocketClosed = 0, pocketOpen = 0, hiddenTop = 0;
@@ -3054,40 +3041,45 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
   /* panggung menyusut saat sembunyi di Kantong: kantong naik tepat di
      bawah total saldo + petunjuk, halaman ringkas tanpa ruang kosong */
   var stageCompact = false, stageAnimUntil = 0, stageTimer = null;
-  function fullStageH(){ return Math.max(545, Math.min(655, window.innerHeight - 176)); }
-  function compactStageH(){
-    if (mode === "slide")
-      return Math.min(fullStageH(), Math.ceil(SLIDE_TOP + cardH + 18));
-    return Math.min(fullStageH(),
-      Math.ceil(totalEl.offsetTop + totalEl.offsetHeight + 14 + POCKET_H));
+  function baseStageH(){ return POCKET_H + (N <= 4 ? 64 * N : 256) + 22; }
+  function fullStageH(){ return baseStageH(); }
+  /* kartu terangkat: panggung memanjang supaya panel mutasi + tombol
+     aksi utuh di atas intipan kantong; halaman yang scroll, bukan
+     isi yang tertutup kantong/bottom nav */
+  function openStageH(){
+    var detailTop = (mode === "slide" ? SLIDE_TOP : OPEN_TOP) + cardH + (mode === "slide" ? 46 : 14);
+    var detailH = detailEl.offsetHeight || 260;
+    return Math.ceil(detailTop + detailH + (mode === "kantong" ? 76 : 14));
   }
-  function setStageCompact(compact){
-    if (stageTimer){ clearTimeout(stageTimer); stageTimer = null; }
-    var target = compact ? compactStageH() : fullStageH();
-    /* sudah ringkas tapi targetnya beda (pindah mode saat sembunyi):
-       tetap beranimasi ke tinggi ringkas mode yang baru */
-    if (compact === stageCompact &&
-        Math.abs(stage.clientHeight - target) < 2 &&
-        (compact || !stage.style.height)) return;
-    stageCompact = compact;
+  var stageTargetH = null;
+  function setStageH(h){
+    stageTargetH = h;
     if (REDUCED){
       stage.classList.remove("stage-anim");
-      stage.style.height = compact ? target + "px" : "";
-      stageAnimUntil = 0;
-      metrics(); wake();
-      return;
+      stage.style.height = h ? h + "px" : "";
+      stageAnimUntil = 0; metrics(); wake(); return;
     }
     if (!stage.style.height) stage.style.height = stage.clientHeight + "px";
     stage.classList.add("stage-anim");
-    void stage.offsetHeight; /* kunci tinggi awal sebelum bertransisi */
-    stage.style.height = target + "px";
+    void stage.offsetHeight;
+    stage.style.height = (h || baseStageH()) + "px";
     stageAnimUntil = performance.now() + 740;
     wake();
+  }
+  function compactStageH(){
+    if (mode === "slide")
+      return Math.min(fullStageH(), Math.ceil(SLIDE_TOP + cardH + 18));
+    return Math.min(fullStageH(), POCKET_H + 26);
+  }
+  function setStageCompact(compact){
+    if (stageTimer){ clearTimeout(stageTimer); stageTimer = null; }
+    stageCompact = compact;
+    setStageH(compact ? compactStageH() : (isOpen ? openStageH() : null));
   }
   stage.addEventListener("transitionend", function(e){
     if (e.propertyName !== "height") return;
     stage.classList.remove("stage-anim");
-    if (!stageCompact) stage.style.height = "";
+    if (!stageTargetH) stage.style.height = "";
     stageAnimUntil = 0;
     metrics(); wake();
   });
@@ -3379,6 +3371,7 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
     if (velY) blendV = clamp(-velY / 900, -0.4, 2.2);
     fillDetail(i);
     actionsEl.classList.add("on");
+    if (!pocketHidden) setStageH(openStageH());
     if (footHint.textContent !== "Seret kartu turun, atau ketuk Kembalikan.") footHint.textContent = "Seret kartu turun, atau ketuk Kembalikan.";
     syncSnapAccess();
     wake();
@@ -3388,6 +3381,7 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
     if (active === 0) charmImpulse(-1.1);
     if (velY) blendV = clamp(-velY / 900, -2.2, 0.4);
     actionsEl.classList.remove("on");
+    if (!pocketHidden) setStageH(null);
     if (footHint.textContent !== "Semua saldo terbaca sekali lihat.") footHint.textContent = "Semua saldo terbaca sekali lihat.";
     syncSnapAccess();
     wake();
@@ -4437,7 +4431,7 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
   /* total menghitung naik */
   var totalAmount = $id("totalAmount");
   var totalMini = $id("totalMini");
-  if (REDUCED){ totalAmount.textContent = totalText(); totalMini.textContent = totalText(); }
+  if (REDUCED){ totalAmount.textContent = totalText(); if (totalMini) totalMini.textContent = totalText(); }
   else {
     var t0 = performance.now();
     (function count(now){
@@ -4445,7 +4439,7 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
       var eased = 1 - Math.pow(1 - p, 3);
       if (!pocketHidden)
         totalAmount.textContent = CASH_CUR === "rupiah" ? totalText() : fmt(Math.round(TOTAL * eased));
-      totalMini.textContent = totalAmount.textContent;
+      if (totalMini) totalMini.textContent = totalAmount.textContent;
       if (p < 1) requestAnimationFrame(count);
     })(t0);
   }
