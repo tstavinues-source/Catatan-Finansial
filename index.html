@@ -38,7 +38,7 @@
          tahap ini: aplikasi memang inline-heavy (skrip & handler sebaris
          di berkas ini). frame-ancestors tidak berlaku lewat meta, jadi
          tidak dicantumkan. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self' https://lxblqpbsfspecititaki.supabase.co wss://lxblqpbsfspecititaki.supabase.co https://generativelanguage.googleapis.com https://api.groq.com https://api.exchangerate-api.com https://aurafi-mcp.tstavinues.workers.dev; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; img-src 'self' data: blob: https://aurafi-dompet-aset.tstavinues.workers.dev; media-src 'self' blob: https://aurafi-dompet-aset.tstavinues.workers.dev; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self' https://lxblqpbsfspecititaki.supabase.co wss://lxblqpbsfspecititaki.supabase.co https://generativelanguage.googleapis.com https://api.groq.com https://api.exchangerate-api.com https://aurafi-mcp.tstavinues.workers.dev; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>AuraFi V3.2.5 - The Living Wealth OS</title>
     
@@ -93,7 +93,7 @@
         } } catch (e) {} })();
     </script>
     <link rel="stylesheet" href="./css/style.css?v=20261211f">
-    <link rel="stylesheet" href="./css/dompet-baru.css?v=20261219a">
+    <link rel="stylesheet" href="./css/dompet-baru.css?v=20261219b">
 </head>
 
 <body class="font-sans antialiased flex justify-center h-[100dvh] w-full overflow-hidden bg-black text-[var(--text-main)]">
@@ -1478,7 +1478,7 @@ Jangan daftarkan Supabase langsung sebagai konektor API — jalur itu memang dit
                             <span class="text-[10px] text-[var(--text-muted)] uppercase font-extrabold tracking-widest">Aset Kumulatif</span>
                         </div>
 
-                        <div class="flex flex-col py-2 relative mt-14">
+                        <div class="flex flex-col py-2 relative mt-3">
                             <div id="hachi-stage" aria-hidden="true"><img id="hachi-img" alt="" draggable="false"></div>
                             <div id="living-core" onclick="window.promptBudget()" class="w-full h-44 living-core flex flex-col items-center justify-center relative overflow-hidden cursor-pointer rounded-[1.5rem]">
                                 <img src="assets/hero-landscape.svg" alt="" class="hero-art">
@@ -1493,23 +1493,24 @@ Jangan daftarkan Supabase langsung sebagai konektor API — jalur itu memang dit
                              Menggantikan kartu ringkasan Dompet Tunai/Rekening Bank dan
                              grid Dompet Saya lama; grid lama tetap ada sebagai fallback
                              tersembunyi bila komponen gagal dimuat. -->
-                        <div class="mt-3">
-                            <div class="flex justify-between items-center mb-1 px-0.5">
-                                <h3 class="font-bold text-xs flex items-center gap-2"><i class="fa-solid fa-wallet text-accent"></i> Dompet Saya</h3>
-                                <button onclick="window.openWalletManager()" class="text-[10px] text-[var(--text-muted)] hover:text-white transition font-bold uppercase tracking-widest">Kelola</button>
+                        <div class="mt-6">
+                            <div class="flex justify-between items-center mb-2.5 px-0.5">
+                                <h3 class="font-extrabold text-[17px] flex items-center gap-2"><i class="fa-solid fa-wallet text-accent"></i> Dompet Saya</h3>
+                                <button onclick="window.openWalletManager()" class="text-[12.5px] text-[var(--text-muted)] font-extrabold uppercase tracking-[0.08em] flex items-center gap-1.5 min-h-[40px]"><i class="fa-solid fa-eye"></i> Kelola</button>
                             </div>
-                            <div id="dompet-baru"></div>
-                            <div id="dash-wallets" class="grid grid-cols-2 gap-2.5" style="display:none"></div>
-                        </div>
-
-                        <div class="mt-3 px-0.5">
-                            <div class="flex h-1.5 rounded-full overflow-hidden bg-black/50">
-                                <div id="dash-split-cash" style="width:50%; background: var(--color-income); transition: width .7s"></div>
-                                <div id="dash-split-bank" style="width:50%; background: var(--accent-primary); transition: width .7s"></div>
-                            </div>
-                            <div class="flex justify-between text-[8px] font-bold uppercase tracking-widest text-[var(--text-muted)] mt-1.5">
-                                <span>Tunai <span id="dash-split-cash-pct" class="text-[var(--text-main)]">0%</span></span>
-                                <span>Bank <span id="dash-split-bank-pct" class="text-[var(--text-main)]">0%</span></span>
+                            <div class="dompet-panel">
+                                <div id="dompet-baru"></div>
+                                <div id="dash-wallets" class="grid grid-cols-2 gap-2.5" style="display:none"></div>
+                                <div class="dompet-ratio">
+                                    <div class="dompet-ratio-track">
+                                        <div id="dash-split-cash" style="width:50%; background:#2e9e63; transition: width .7s"></div>
+                                        <div id="dash-split-bank" style="width:50%; background:#f0b90b; transition: width .7s"></div>
+                                    </div>
+                                    <div class="dompet-ratio-labels">
+                                        <span>TUNAI <span id="dash-split-cash-pct">0%</span> · <b id="dash-split-cash-amt">0</b></span>
+                                        <span><b id="dash-split-bank-amt">0</b> · BANK <span id="dash-split-bank-pct">0%</span></span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div onclick="window.switchView('brankas')" class="glass-panel p-4 flex justify-between items-center mt-3 border-l-4 border-l-emerald-400 hover:bg-white/5 transition cursor-pointer active:scale-[0.99]">
@@ -2123,7 +2124,7 @@ Jangan daftarkan Supabase langsung sebagai konektor API — jalur itu memang dit
         </div>
     </div>
 
-        <script type="module" src="./js/main.js?v=20261219a"></script>
+        <script type="module" src="./js/main.js?v=20261219b"></script>
 
 </body>
 </html>
