@@ -74,19 +74,6 @@
 .dw .cashbar{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px;}
 .dw .cashbar .cash-label{font-size:12px; font-weight:600; color:var(--ink-dim); white-space:nowrap;}
 .dw .cashbar .cash-label b{color:var(--ink); font-weight:800;}
-.dw .cashseg{position:relative; display:flex; flex:none; background:#1b1511;
-    border:1px solid var(--panel-line); border-radius:999px; padding:3px;}
-.dw .cashseg .pill{position:absolute; top:3px; left:3px; width:calc(50% - 3px); height:calc(100% - 6px);
-    background:var(--accent); border-radius:999px;
-    transition:transform .38s cubic-bezier(.22,1.25,.36,1);}
-.dw .cashseg[data-cur="rupiah"] .pill{transform:translateX(100%);}
-.dw .cashseg button{position:relative; z-index:1; appearance:none; border:0; background:transparent;
-    color:var(--ink-dim); font:inherit; font-size:12.5px; font-weight:800;
-    min-height:36px; width:98px; padding:0; border-radius:999px; cursor:pointer;
-    display:flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap;}
-.dw .cashseg button .sym{font-family:"IBM Plex Mono", monospace; font-weight:600; opacity:.8;}
-.dw .cashseg button[aria-pressed="true"]{color:var(--accent-ink);}
-.dw .cashseg button:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
 .dw .stage{position:relative; margin-top:6px;
     height:clamp(545px, calc(100dvh - 176px), 655px); overflow:hidden;}
 .dw .stage.stage-anim{transition:height .68s cubic-bezier(.22,1,.36,1);}
@@ -354,7 +341,7 @@
     max-height:92dvh; overflow-y:auto; overscroll-behavior:contain;
     background:linear-gradient(180deg,#1e1712,#14100c);
     border:1px solid var(--panel-line); border-bottom:0; border-radius:24px 24px 0 0;
-    padding:14px 18px calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    padding:14px 18px calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     transform:translate(-50%,105%); visibility:hidden;
     transition:transform .42s cubic-bezier(.22,1.15,.36,1), visibility .42s;
     box-shadow:0 -24px 50px rgba(0,0,0,.6);}
@@ -417,7 +404,10 @@
     min-height:40px; padding:0 16px; border-radius:999px;
     background:transparent; color:var(--ink-dim); border:1px solid #3a2c20;}
 .dw .chip-btn[aria-pressed="true"]{background:var(--accent-soft); color:var(--ink); border-color:var(--accent);}
-.dw .ed-actions{display:flex; gap:10px; margin-top:16px;}
+.dw .ed-actions{display:flex; gap:10px; margin-top:16px;
+    position:sticky; bottom:calc(12px + env(safe-area-inset-bottom,0px)); z-index:5;
+    padding:10px; border-radius:18px; background:rgba(20,16,12,.92);
+    box-shadow:0 12px 28px rgba(0,0,0,.45);}
 .dw .ed-actions .btn{flex:1;}
 .dw .hidden-file{position:absolute; width:1px; height:1px; opacity:0; overflow:hidden;}
 .dw .toast{position:absolute; left:50%; bottom:104px; z-index:60; transform:translate(-50%,10px);
@@ -517,6 +507,7 @@ html[data-skin="brutal"] .dw .chip-btn{border:2px solid #16120a; color:#57503f; 
 html[data-skin="brutal"] .dw .chip-btn[aria-pressed="true"]{background:#f0b90b; color:#1c1503;}
 html[data-skin="brutal"] .dw .slider-row label{color:#6f6450;}
 html[data-skin="brutal"] .dw .editor .btn.ghost{color:#1a150c; border:2px solid #16120a; background:#fffdf4;}
+html[data-skin="brutal"] .dw .ed-actions{background:rgba(255,250,235,.95); border:2px solid #16120a; box-shadow:3px 3px 0 #16120a;}
 html[data-skin="brutal"] .dw .editor .btn.primary{background:#f0b90b; color:#1c1503; border:2px solid #16120a; box-shadow:3px 3px 0 #16120a;}
 
 /* ===== Kontrol ramping satu baris (vonis Gmr 19 Des 22:37) =====
@@ -526,7 +517,6 @@ html[data-skin="brutal"] .dw .editor .btn.primary{background:#f0b90b; color:#1c1
 .dw .controlbar .seg button{min-height:34px; padding:0 13px; font-size:12.5px;}
 .dw .controlbar .accents button{min-height:34px; padding:0 9px;}
 .dw .controlbar .accents button i{width:11px; height:11px;}
-.dw .controlbar .cashseg button{min-height:34px; width:42px; font-size:13px;}
 .dw .total{display:none;}
 .dw footer{display:none;}
 .dw .stage{height:486px; margin-top:4px;}

@@ -108,11 +108,6 @@ function template(DATA) {
       '<button type="button" data-set="sage" aria-pressed="false" aria-label="Tema Sage" title="Sage"><i></i></button>' +
       '<button type="button" data-set="frost" aria-pressed="false" aria-label="Tema Frost" title="Frost"><i></i></button>' +
     '</div>' +
-    '<div class="cashseg" id="dw-cashSeg" data-cur="yen" role="group" aria-label="Pilih mata uang tunai">' +
-      '<span class="pill" aria-hidden="true"></span>' +
-      '<button type="button" data-cur="yen" aria-pressed="true" aria-label="Tunai Yen" title="Yen"><span class="sym">¥</span></button>' +
-      '<button type="button" data-cur="rupiah" aria-pressed="false" aria-label="Tunai Rupiah" title="Rupiah"><span class="sym">Rp</span></button>' +
-    '</div>' +
   '</div>' +
   '<main class="stage" id="dw-stage">' +
     '<section class="total" id="dw-total">' +
@@ -176,14 +171,13 @@ function template(DATA) {
 window.renderDompetBaru = function (DATA) {
   const root = document.getElementById('dompet-baru');
   if (!root || !DATA || !DATA.wallets || !DATA.wallets.length) return false;
-  const key = DATA.wallets.map(function (w) { return w.id; }).join('|') +
-    '#' + DATA.displayCurrency;
+  const key = DATA.wallets.map(function (w) { return w.id; }).join('|');
   if (key === builtKey && updateFn) { updateFn(DATA); return true; }
   builtKey = key;
   const seq = ++buildSeq;
   root.className = 'dw';
   root.setAttribute('data-hidden', 'false');
-  root.setAttribute('data-cash', 'yen');
+  root.setAttribute('data-cash', DATA.displayCurrency === 'IDR' ? 'rupiah' : 'yen');
   root.setAttribute('data-accent', 'tembaga');
   root.setAttribute('data-mode', 'kantong');
   root.innerHTML = template(DATA);
@@ -216,11 +210,11 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
   var fmt = function(n){
     return (DISP_CUR === "IDR" ? "Rp" : "\u00a5") + Math.abs(Math.round(n)).toLocaleString("id-ID");
   };
-  /* mata uang tunai dompet kulit bisa Yen atau Rupiah (pilihan user,
-     tersimpan); saldo tunai dikonversi dari saldo nyata, kartu lain
-     mengikuti mata uang tampilan aplikasi. */
-  var CASH_CUR = PREFS.cashCur === "rupiah" || PREFS.cashCur === "yen"
-    ? PREFS.cashCur : (DISP_CUR === "IDR" ? "rupiah" : "yen");
+  /* mata uang tunai mengikuti pemilih JPY/IDR header aplikasi
+     (keputusan Gmr 19 Des 22:52): tidak ada pemilih ¥/Rp sendiri di
+     Dompet Saya, preferensi lama tidak mengunci tampilan. */
+  if (PREFS.cashCur) { delete PREFS.cashCur; savePrefs(); }
+  var CASH_CUR = DISP_CUR === "IDR" ? "rupiah" : "yen";
   var CASH = {
     yen:    { balance:DATA.cashYen, sym:"\u00a5", mask:"\u00a5\u2022\u2022\u2022\u2022\u2022\u2022", sub:"Tunai \u00b7 yen & koin" },
     rupiah: { balance:DATA.cashRp, sym:"Rp", mask:"Rp\u2022\u2022\u2022\u2022\u2022\u2022\u2022", sub:"Tunai \u00b7 rupiah & koin" }
@@ -2527,6 +2521,12 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
       el.style.transform = sink < 0.05 ? "" :
         c.base + sink.toFixed(1) + "px" + c.rot;
     });
+    /* uang kertas tenggelam DAN memudar habis: sudut lembaran yang
+       lebih lebar dari dompet tidak boleh mengintip di kanan atas
+       saat keadaan tutup (temuan ponsel Gmr 19 Des 22:52) */
+    var billFade = mode === "slide" ? 1 - coverPhase(0.55, 0.92) : 1;
+    billsEl.style.opacity = billFade.toFixed(3);
+    billsEl.style.visibility = billFade < 0.02 ? "hidden" : "visible";
     var wc = coverDur > 0 ? "transform" : "";
     zipSliderEl.style.willChange = wc;
     coinEls.forEach(function(el){ el.style.willChange = wc; });
@@ -3787,7 +3787,7 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
     }
     /* uang menyembul dari tepi atas; saat sembunyi ia turun masuk
        ke dalam dompet mengikuti progres yang sama */
-    cashTarget = lerp(-6, 44, coverPhase(0.30, 0.68));
+    cashTarget = lerp(-6, 72, coverPhase(0.30, 0.68));
     if (REDUCED){ cashShift = cashTarget; cashVel = 0; }
     else {
       cashVel += (-95 * (cashShift - cashTarget) - 14.5 * cashVel) * dt;
@@ -3870,7 +3870,7 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
     var i = edIdx, deco = decos[i], isLeather = i === 0;
     $id("edTitle").textContent = "Hias " + WALLETS[i].name;
     $id("edCap").textContent = isLeather
-      ? "Hiasan penuh permukaan di bawah jahitan kulit; nama ter-press, saldo, zipper saku koin, koin, dan gantelannya tetap terbaca di atasnya. Tampil sama di mode Kantong dan Slide. Warna kulit dan hiasannya mengikuti tema Tembaga, Sage, atau Frost di atas — ganti tema, hiasan terpasang langsung menyesuaikan tanpa dipilih ulang. Mata uang tunainya (Yen/Rupiah) diganti dari pemilih di atas panggung; hiasan tetap bekerja di kedua mata uang."
+      ? "Hiasan penuh permukaan di bawah jahitan kulit; nama ter-press, saldo, zipper saku koin, koin, dan gantelannya tetap terbaca di atasnya. Tampil sama di mode Kantong dan Slide. Warna kulit dan hiasannya mengikuti tema Tembaga, Sage, atau Frost di atas — ganti tema, hiasan terpasang langsung menyesuaikan tanpa dipilih ulang. Mata uang tunainya mengikuti pemilih JPY/IDR di header aplikasi; hiasan tetap bekerja di kedua mata uang."
       : "Desain utuh memenuhi muka kartu, seperti kartu custom bank. Tampil sama di mode Kantong dan Slide.";
     var preview = $id("edPreview");
     preview.className = "ed-preview" + (isLeather ? " leather" : "");
@@ -4072,6 +4072,11 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
   }
   function openEditor(i){
     editorOpen = true;
+    /* panel Dompet Saya z-30 kalah dari dock bawah z-50: naikkan
+       selama editor terbuka supaya lembar + tombol Selesai utuh
+       di atas bottom nav dan tombol + (temuan Gmr 19 Des 22:52) */
+    var panel = root.closest ? root.closest(".dompet-panel") : null;
+    if (panel) panel.style.zIndex = "90";
     edIdx = i;
     edReturnFocus = document.activeElement;
     clearTimeout(edCloseTimer);
@@ -4090,7 +4095,11 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
     syncAvatars();
     editorEl.classList.remove("open");
     backdropEl.classList.remove("open");
-    edCloseTimer = setTimeout(function(){ editorEl.hidden = true; }, REDUCED ? 0 : 450);
+    edCloseTimer = setTimeout(function(){
+      editorEl.hidden = true;
+      var panel = root.closest ? root.closest(".dompet-panel") : null;
+      if (panel && !editorOpen) panel.style.zIndex = "";
+    }, REDUCED ? 0 : 450);
     if (edReturnFocus && edReturnFocus.focus) edReturnFocus.focus();
   }
   $id("btnHias").addEventListener("click", function(){
@@ -4378,12 +4387,6 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
      pratinjau Hias mengikuti; kartu lain tetap yen. Kembali ke Yen
      mengembalikan semuanya persis seperti semula. Hiasan kulit dan
      tema tidak disentuh. */
-  var cashSeg = $id("cashSeg");
-  var cashBtns = Array.prototype.slice.call(cashSeg.querySelectorAll("button"));
-  cashSeg.setAttribute("data-cur", CASH_CUR);
-  cashBtns.forEach(function(b){
-    b.setAttribute("aria-pressed", b.getAttribute("data-cur") === CASH_CUR ? "true" : "false");
-  });
   root.setAttribute("data-cash", CASH_CUR);
   var _cashSub = root.querySelector(".card.hidup .sub");
   if (_cashSub) _cashSub.textContent = CASH[CASH_CUR].sub;
@@ -4406,27 +4409,18 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
     });
     syncMask();
     showToast(cur === "rupiah"
-      ? WALLETS[0].name + " sekarang rupiah — lembaran, koin, dan saldonya ikut berganti."
-      : WALLETS[0].name + " kembali yen — lembaran, koin, dan saldonya seperti semula.");
+      ? WALLETS[0].name + " mengikuti header IDR — lembaran, koin, dan saldonya rupiah."
+      : WALLETS[0].name + " mengikuti header JPY — lembaran, koin, dan saldonya yen.");
   }
   function setCash(cur){
-    PREFS.cashCur = cur; savePrefs();
     if (!CASH[cur]) return;
     if (cashSwap){ pendingCash = cur; return; } /* klik balik diantrekan */
     if (cur === CASH_CUR) return;
-    /* pill pemilih bergerak seketika; uangnya menyusul masuk-keluar */
-    cashSeg.setAttribute("data-cur", cur);
-    cashBtns.forEach(function(b){
-      b.setAttribute("aria-pressed", b.getAttribute("data-cur") === cur ? "true" : "false");
-    });
     if (REDUCED || pocketHidden){ applyCashData(cur); return; }
     cashSwap = { to:cur, phase:"in", start:performance.now(), swapped:false };
     charmImpulse(cur === "rupiah" ? 1.0 : -1.0); /* gantelan ikut berayun kecil */
     wake();
   }
-  cashBtns.forEach(function(btn){
-    btn.addEventListener("click", function(){ setCash(btn.getAttribute("data-cur")); });
-  });
 
   /* total menghitung naik */
   var totalAmount = $id("totalAmount");
@@ -4471,6 +4465,9 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
   window.__dwUpdate = function(next){
     if (seq !== buildSeq) return;
     DATA = next;
+    var nextDisp = next.displayCurrency === "IDR" ? "IDR" : "JPY";
+    var dispChanged = nextDisp !== DISP_CUR;
+    DISP_CUR = nextDisp;
     next.wallets.forEach(function(w, i){
       if (!WALLETS[i]) return;
       WALLETS[i].balance = w.balance;
@@ -4488,6 +4485,8 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
     filledIdx = -1;
     syncMask();
     if (editorOpen) renderEditor();
+    /* header JPY/IDR diganti: uang tunai berganti beranimasi */
+    if (dispChanged) setCash(DISP_CUR === "IDR" ? "rupiah" : "yen");
   };
   window.addEventListener("resize", function(){
     if (stageCompact){
@@ -4499,6 +4498,32 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
     }
     layout(false);
   });
+
+  /* Awal buka kantong gelap (temuan Gmr 19 Des 22:52): komponen bisa
+     dibangun saat dashboard masih tersembunyi (login/tab lain) —
+     clientWidth 0 membuat makeCanvas menyerah dan tekstur kulit
+     tidak pernah dilukis sampai tema diganti. ResizeObserver
+     melukis ulang begitu panggung benar-benar berukuran, dan tiap
+     perubahan ukuran yang berarti. */
+  function ensurePainted(){
+    if (seq !== buildSeq || !root.isConnected || !stage.clientWidth) return;
+    var stale = leatherTargets.some(function(t, i){
+      var sz = leatherSizes[i];
+      return !sz || Math.abs(t[0].clientWidth - sz.w) > 2 ||
+             Math.abs(t[0].clientHeight - sz.h) > 2;
+    });
+    if (!stale) return;
+    paintLeather();
+    for (var di = 0; di < N; di++) applyDeco(di);
+    if (!root.querySelector(".billwrap canvas")) paintCash();
+    paintSnaps();
+    layout(false);
+  }
+  if (window.ResizeObserver){
+    var dwRO = new ResizeObserver(function(){ ensurePainted(); });
+    dwRO.observe(stage);
+  }
+  requestAnimationFrame(ensurePainted);
 
   return function update(next) { if (window.__dwUpdate) window.__dwUpdate(next); };
 }
