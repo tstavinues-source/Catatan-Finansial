@@ -3090,6 +3090,24 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
     stageCompact = compact;
     setStageH(compact ? compactStageH() : (mode === "slide" ? (slideDetail ? openStageH() : slideClosedStageH()) : (isOpen ? openStageH() : null)));
   }
+  /* samakan tinggi inline panggung dengan mode/keadaan sekarang,
+     tanpa animasi; dipakai handler resize dan saat panggung baru
+     berukuran (dibangun tersembunyi lalu dashboard tampil) */
+  function syncStageH(){
+    var want = null;
+    if (stageCompact) want = compactStageH();
+    else if (mode === "slide" && !pocketHidden)
+      want = slideDetail ? openStageH() : slideClosedStageH();
+    if (want !== null){
+      if (stage.style.height !== want + "px"){
+        stage.classList.remove("stage-anim");
+        stage.style.height = want + "px";
+        stageAnimUntil = 0;
+      }
+    } else if (stage.style.height && performance.now() >= stageAnimUntil){
+      stage.style.height = "";
+    }
+  }
   stage.addEventListener("transitionend", function(e){
     if (e.propertyName !== "height") return;
     stage.classList.remove("stage-anim");
@@ -3114,13 +3132,17 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
     peekCache.active = -2;
   }
   function metrics(){
-    cardH = cards[0].offsetHeight;
-    cardW = cards[0].offsetWidth;
+    /* dibangun saat dashboard tersembunyi: offset 0 tidak boleh
+       menimpa ukuran kartu (cardH 0 membuat tinggi panggung Slide
+       terpasang 51px dan tetap gepeng sesudah tampil) */
+    var oh = cards[0].offsetHeight, ow = cards[0].offsetWidth;
+    if (oh > 0) cardH = oh;
+    if (ow > 0) cardW = ow;
     geometry();
     detailEl.style.top = ((mode === "slide" ? SLIDE_TOP : OPEN_TOP) + cardH + (mode === "slide" ? 46 : 14)) + "px";
     var actionsWasOn = actionsEl.classList.contains("on");
     if (!actionsWasOn) actionsEl.classList.add("on");
-    detailEl.style.minHeight = detailEl.offsetHeight + "px";
+    if (detailEl.offsetHeight > 0) detailEl.style.minHeight = detailEl.offsetHeight + "px";
     if (!actionsWasOn) actionsEl.classList.remove("on");
     var dots = $id("dots");
     if (dots) dots.style.top = (SLIDE_TOP + cardH + 2) + "px";
@@ -4527,17 +4549,7 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
     if (dispChanged) setCash(DISP_CUR === "IDR" ? "rupiah" : "yen");
   };
   window.addEventListener("resize", function(){
-    if (stageCompact){
-      stage.classList.remove("stage-anim");
-      stage.style.height = compactStageH() + "px";
-      stageAnimUntil = 0;
-    } else if (mode === "slide" && !pocketHidden){
-      stage.classList.remove("stage-anim");
-      stage.style.height = (slideDetail ? openStageH() : slideClosedStageH()) + "px";
-      stageAnimUntil = 0;
-    } else if (stage.style.height && performance.now() >= stageAnimUntil){
-      stage.style.height = "";
-    }
+    syncStageH();
     layout(false);
   });
 
@@ -4547,18 +4559,28 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
      tidak pernah dilukis sampai tema diganti. ResizeObserver
      melukis ulang begitu panggung benar-benar berukuran, dan tiap
      perubahan ukuran yang berarti. */
+  var lastStageW = 0;
   function ensurePainted(){
     if (seq !== buildSeq || !root.isConnected || !stage.clientWidth) return;
+    var widthChanged = stage.clientWidth !== lastStageW;
+    lastStageW = stage.clientWidth;
     var stale = leatherTargets.some(function(t, i){
       var sz = leatherSizes[i];
       return !sz || Math.abs(t[0].clientWidth - sz.w) > 2 ||
              Math.abs(t[0].clientHeight - sz.h) > 2;
     });
-    if (!stale) return;
-    paintLeather();
-    for (var di = 0; di < N; di++) applyDeco(di);
-    if (!root.querySelector(".billwrap canvas")) paintCash();
-    paintSnaps();
+    if (!stale && !widthChanged) return;
+    if (stale){
+      paintLeather();
+      for (var di = 0; di < N; di++) applyDeco(di);
+      if (!root.querySelector(".billwrap canvas")) paintCash();
+      paintSnaps();
+    }
+    /* lebar baru (termasuk tersembunyi->tampil): ukur ulang kartu
+       lalu pasang tinggi panggung yang benar — inline lama bisa
+       terpasang saat cardH masih 0/default */
+    layout(false);
+    syncStageH();
     layout(false);
   }
   if (window.ResizeObserver){
