@@ -64,6 +64,7 @@ import './modules/analytics.js';
 import { WalletManager } from './modules/wallets.js';
 
 // 3. Renderers Imports
+import './modules/dompet-baru.js';
 import './renderers/dashboard.js';
 import './renderers/modals.js';
 

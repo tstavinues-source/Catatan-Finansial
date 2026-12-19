@@ -308,33 +308,78 @@ window.reCalculateAll = function() {
     AuraUtils.safeDOM('dash-personal-mth', el => el.innerText = '-' + window.formatAuraCurrencyCompact(periodPersonal));
     AuraUtils.safeDOM('dash-obligation-mth', el => el.innerText = window.formatAuraCurrencyCompact(periodObligation));
 
-    AuraUtils.safeDOM('dash-cash', el => {
-        el.innerHTML = `
-            ${window.formatAuraCurrencyCompact(totalCashBal)}
-            <div id="breakdown-cash" class="mt-3 w-full text-left bg-black/40 rounded-xl p-2.5 border border-[var(--border-glass)] shadow-inner hidden transition-all max-h-40 overflow-y-auto no-scrollbar">
-                ${breakdownCashHtml || '<span class="text-[8px] text-gray-500 block text-center mt-1">Kosong</span>'}
-            </div>
-        `;
-        el.parentElement.classList.add('cursor-pointer');
-        el.parentElement.onclick = function() {
-            document.getElementById('breakdown-cash').classList.toggle('hidden');
-        };
-    });
+    AuraUtils.safeDOM('dash-wallets', el => { el.innerHTML = walletCardsHtml || '<p class="text-[10px] text-[var(--text-muted)] col-span-2">Belum ada dompet.</p>'; });
 
-    AuraUtils.safeDOM('dash-cashless', el => {
-        el.innerHTML = `
-            ${window.formatAuraCurrencyCompact(totalCashlessBal)}
-            <div id="breakdown-cashless" class="mt-3 w-full text-left bg-black/40 rounded-xl p-2.5 border border-[var(--border-glass)] shadow-inner hidden transition-all max-h-40 overflow-y-auto no-scrollbar">
-                ${breakdownCashlessHtml || '<span class="text-[8px] text-gray-500 block text-center mt-1">Kosong</span>'}
-            </div>
-        `;
-        el.parentElement.classList.add('cursor-pointer');
-        el.parentElement.onclick = function() {
-            document.getElementById('breakdown-cashless').classList.toggle('hidden');
-        };
-    });
-
-    AuraUtils.safeDOM('dash-wallets', el => { el.innerHTML = walletCardsHtml || '<p class="text-[10px] text-[var(--text-muted)] col-span-2">Belum ada dompet.</p>'; if (typeof window.applyDompetHidden === 'function') window.applyDompetHidden(); });
+    // Komponen Dompet Saya Kantong+Slide (19 Des 2026): saldo per dompet
+    // dari walletBalances yang sama dengan breakdown di atas (satu sumber,
+    // tidak ada lagi grid yang menampilkan \u00a50 sementara ringkasan benar),
+    // mutasi terakhir per dompet dari transaksi yang sudah dimuat.
+    // Bila komponen gagal, grid lama ditampilkan sebagai fallback.
+    (function renderDompetSayaBaru() {
+        const grid = document.getElementById('dash-wallets');
+        const mount = document.getElementById('dompet-baru');
+        try {
+            const ids = Object.keys(wallets);
+            if (!mount || !ids.length || typeof window.renderDompetBaru !== 'function') throw new Error('komponen belum siap');
+            const disp = AuraState.system?.displayCurrency || 'JPY';
+            const avatarByName = { hirogin: 'ruru', yuucho: 'koko', yucho: 'koko', paypay: 'kiko' };
+            const avatarCycle = ['bimo', 'pandi', 'pipo', 'boni', 'wulan', 'ruru', 'koko', 'kiko'];
+            const sorted = ids.slice().sort(function (a, b) {
+                const ca = wallets[a].type === 'cashless' ? 1 : 0;
+                const cb = wallets[b].type === 'cashless' ? 1 : 0;
+                if (ca !== cb) return ca - cb;
+                return (walletBalances[b] || 0) - (walletBalances[a] || 0);
+            });
+            const signOf = function (trx) {
+                if (['pemasukan', 'mutasi_masuk', 'utangpiutang_masuk'].includes(trx.tipe)) return 1;
+                return -1;
+            };
+            const payloadWallets = sorted.map(function (wId, idx) {
+                const w = wallets[wId];
+                const nameKey = String(w.name || '').toLowerCase().replace(/[^a-z]/g, '');
+                let hash = 0;
+                for (let c = 0; c < nameKey.length; c++) hash = (hash * 31 + nameKey.charCodeAt(c)) >>> 0;
+                const tx = allTx
+                    .filter(function (trx) { return trx.wallet_id === wId && !trx.is_deleted; })
+                    .slice()
+                    .sort(function (a, b) { return new Date(b.createdAt || b.tanggal) - new Date(a.createdAt || a.tanggal); })
+                    .slice(0, 3)
+                    .map(function (trx) {
+                        const when = AuraUtils.formatDateToReadable(trx.createdAt || trx.tanggal);
+                        return {
+                            ic: String(trx.merchantName || trx.kategori || '?').trim().charAt(0).toUpperCase() || '?',
+                            what: trx.merchantName || trx.storeName || trx.kategori || 'Transaksi',
+                            when: when,
+                            amt: signOf(trx) * AuraUtils.convertCurrency(trx.nominal || 0, trx.mata_uang)
+                        };
+                    });
+                return {
+                    id: wId,
+                    name: w.name,
+                    type: w.type,
+                    sub: w.type === 'cashless' ? 'Rekening digital' : 'Tunai fisik',
+                    balance: walletBalances[wId] || 0,
+                    tx: tx,
+                    avatarDefault: avatarByName[nameKey] || avatarCycle[hash % avatarCycle.length]
+                };
+            });
+            const cashBalDisp = payloadWallets[0].balance;
+            const profile = (AuraState.data.settings && AuraState.data.settings.profile) || {};
+            const ok = window.renderDompetBaru({
+                wallets: payloadWallets,
+                displayCurrency: disp,
+                cashYen: AuraUtils.convertCurrency(cashBalDisp, disp, 'JPY'),
+                cashRp: AuraUtils.convertCurrency(cashBalDisp, disp, 'IDR'),
+                holder: profile.nickname || profile.fullName || ''
+            });
+            if (!ok) throw new Error('render gagal');
+            if (grid) grid.style.display = 'none';
+            mount.style.display = '';
+        } catch (err) {
+            if (mount) mount.style.display = 'none';
+            if (grid) grid.style.display = '';
+        }
+    })();
 
     const splitTotal = totalCashBal + totalCashlessBal;
     const cashSplitPct = splitTotal > 0 ? Math.round((totalCashBal / splitTotal) * 100) : 0;

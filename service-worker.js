@@ -1,5 +1,5 @@
-const CACHE_NAME = "aurafi-v13";
-const PRECACHE = ["/", "/index.html", "/css/style.css", "/assets/hero-landscape.svg"];
+const CACHE_NAME = "aurafi-v14";
+const PRECACHE = ["/", "/index.html", "/css/style.css", "/css/dompet-baru.css", "/assets/hero-landscape.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

@@ -93,6 +93,7 @@
         } } catch (e) {} })();
     </script>
     <link rel="stylesheet" href="./css/style.css?v=20261211f">
+    <link rel="stylesheet" href="./css/dompet-baru.css?v=20261219a">
 </head>
 
 <body class="font-sans antialiased flex justify-center h-[100dvh] w-full overflow-hidden bg-black text-[var(--text-main)]">
@@ -1488,18 +1489,17 @@ Jangan daftarkan Supabase langsung sebagai konektor API — jalur itu memang dit
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-2 gap-3">
-                            <div class="glass-panel p-4 flex flex-col items-center text-center hover:bg-white/5 transition">
-                                <div class="w-10 h-10 icon-chip mb-2"><i class="fa-solid fa-money-bill-wave text-[var(--text-muted)] text-base"></i></div>
-                                <p class="text-[8px] uppercase tracking-widest text-[var(--text-muted)] mb-1">Dompet Tunai</p>
-                                <p class="font-extrabold text-sm" id="dash-cash">0</p>
+                        <!-- Dompet Saya: komponen Kantong+Slide (izin Gmr 19 Des 2026).
+                             Menggantikan kartu ringkasan Dompet Tunai/Rekening Bank dan
+                             grid Dompet Saya lama; grid lama tetap ada sebagai fallback
+                             tersembunyi bila komponen gagal dimuat. -->
+                        <div class="mt-3">
+                            <div class="flex justify-between items-center mb-1 px-0.5">
+                                <h3 class="font-bold text-xs flex items-center gap-2"><i class="fa-solid fa-wallet text-accent"></i> Dompet Saya</h3>
+                                <button onclick="window.openWalletManager()" class="text-[10px] text-[var(--text-muted)] hover:text-white transition font-bold uppercase tracking-widest">Kelola</button>
                             </div>
-                            <div class="glass-panel p-4 flex flex-col items-center text-center border-[var(--accent-primary)]/30 relative overflow-hidden group">
-                                <div class="absolute -right-4 -top-4 w-16 h-16 bg-[var(--accent-primary)]/10 rounded-full blur-xl group-hover:bg-[var(--accent-primary)]/20 transition"></div>
-                                <div class="w-10 h-10 icon-chip mb-2"><i class="fa-solid fa-credit-card text-accent text-base"></i></div>
-                                <p class="text-[8px] uppercase tracking-widest text-[var(--text-muted)] mb-1">Rekening Bank</p>
-                                <p class="font-extrabold text-sm text-accent" id="dash-cashless">0</p>
-                            </div>
+                            <div id="dompet-baru"></div>
+                            <div id="dash-wallets" class="grid grid-cols-2 gap-2.5" style="display:none"></div>
                         </div>
 
                         <div class="mt-3 px-0.5">
@@ -1563,17 +1563,6 @@ Jangan daftarkan Supabase langsung sebagai konektor API — jalur itu memang dit
                             </div>
                         </div>
 
-                        <div class="mt-5">
-                            <div class="flex justify-between items-center mb-3 px-0.5">
-                                <h3 class="font-bold text-xs flex items-center gap-2"><i class="fa-solid fa-wallet text-accent"></i> Dompet Saya</h3>
-                                <div class="flex items-center gap-2">
-                                    <button onclick="window.toggleDompetSaya()" class="text-[11px] text-[var(--text-muted)] hover:text-white transition px-1" title="Sembunyikan / tampilkan blok dompet"><i id="dompet-eye-icon" class="fa-solid fa-eye"></i></button>
-                                    <button onclick="window.openWalletManager()" class="text-[10px] text-[var(--text-muted)] hover:text-white transition font-bold uppercase tracking-widest">Kelola</button>
-                                </div>
-                            </div>
-                            <div id="dash-wallets" class="grid grid-cols-2 gap-2.5"></div>
-                            <button id="dompet-hidden-note" style="display:none" onclick="window.toggleDompetSaya()" class="w-full py-2.5 rounded-xl border border-dashed border-[var(--border-glass)] text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] hover:text-white transition"><i class="fa-solid fa-eye-slash mr-1.5"></i> Dompet disembunyikan — ketuk untuk menampilkan</button>
-                        </div>
                     </div>
 
                     <div class="space-y-5 mt-5 md:mt-0">
@@ -2134,7 +2123,7 @@ Jangan daftarkan Supabase langsung sebagai konektor API — jalur itu memang dit
         </div>
     </div>
 
-        <script type="module" src="./js/main.js?v=20261212b"></script>
+        <script type="module" src="./js/main.js?v=20261219a"></script>
 
 </body>
 </html>
