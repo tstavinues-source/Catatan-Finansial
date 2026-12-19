@@ -97,17 +97,15 @@ function template(DATA) {
     return i === 0 ? leatherCard(w) : cashlessCard(w, i, DATA.holder);
   }).join('');
   return '' +
+  /* dua tombol kecil saja (Gmr 23:12): mode men-toggle Kantong/Slide,
+     tema men-cycle Tembaga/Sage/Frost; ruang di atas dompet dipadatkan */
   '<div class="controlbar">' +
-    '<div class="seg" id="dw-modeSeg" data-mode="kantong" role="group" aria-label="Pilih mode tampilan dompet">' +
-      '<span class="pill" aria-hidden="true"></span>' +
-      '<button type="button" data-mode="kantong" aria-pressed="true">Kantong</button>' +
-      '<button type="button" data-mode="slide" aria-pressed="false">Slide</button>' +
-    '</div>' +
-    '<div class="accents" role="group" aria-label="Pilih tema aksen dompet kulit">' +
-      '<button type="button" data-set="tembaga" aria-pressed="true" aria-label="Tema Tembaga" title="Tembaga"><i></i></button>' +
-      '<button type="button" data-set="sage" aria-pressed="false" aria-label="Tema Sage" title="Sage"><i></i></button>' +
-      '<button type="button" data-set="frost" aria-pressed="false" aria-label="Tema Frost" title="Frost"><i></i></button>' +
-    '</div>' +
+    '<button type="button" class="mini-btn" id="dw-modeBtn" aria-label="Mode Kantong, ketuk untuk pindah ke Slide">' +
+      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-4 4 4 4"/><path d="m16 7 4 4-4 4"/></svg>' +
+      '<span id="dw-modeLabel">Kantong</span></button>' +
+    '<button type="button" class="mini-btn" id="dw-themeBtn" aria-label="Tema Tembaga, ketuk untuk ganti tema">' +
+      '<i id="dw-themeDot" data-set="tembaga" aria-hidden="true"></i>' +
+      '<span id="dw-themeLabel">Tembaga</span></button>' +
   '</div>' +
   '<main class="stage" id="dw-stage">' +
     '<section class="total" id="dw-total">' +
@@ -3026,10 +3024,10 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
   var odometerEl = $id("odometer");
   var txListEl = $id("txList");
   var detailNameEl = $id("detailName");
-  var accentBtns = Array.prototype.slice.call(root.querySelectorAll(".accents button"));
+  var themeBtn = $id("themeBtn"), themeDot = $id("themeDot"), themeLabel = $id("themeLabel");
   var cardRects = new Array(N).fill(null);
 
-  var STRIP = 64, POCKET_H = 208, OPEN_TOP = 10, SLIDE_TOP = 10;
+  var STRIP = 64, POCKET_H = 208, OPEN_TOP = 5, SLIDE_TOP = 5;
   var H = 600, cardH = 200, cardW = 340;
   var mode = "kantong", slideIndex = 0, slidePos = 0, slideVel = 0, slideDrag = null;
   /* rincian bawah Slide (saldo+mutasi+tombol Mutasi/Cek Saldo/Hias/
@@ -3567,8 +3565,13 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
   });
 
   /* ---------- mode Kantong | Slide: kartu yang sama, dua cara memilih ---------- */
-  var modeSeg = $id("modeSeg");
-  var segBtns = Array.prototype.slice.call(modeSeg.querySelectorAll("button"));
+  var modeBtn = $id("modeBtn"), modeLabel = $id("modeLabel");
+  function syncModeBtn(){
+    modeLabel.textContent = mode === "slide" ? "Slide" : "Kantong";
+    modeBtn.setAttribute("aria-label", mode === "slide"
+      ? "Mode Slide, ketuk untuk pindah ke Kantong"
+      : "Mode Kantong, ketuk untuk pindah ke Slide");
+  }
   var dotsEl = $id("dots");
   var dotsBtns = WALLETS.map(function(w, i){
     var b = document.createElement("button");
@@ -3630,10 +3633,7 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
     if (m === mode) return;
     mode = m;
     root.setAttribute("data-mode", m);
-    modeSeg.setAttribute("data-mode", m);
-    segBtns.forEach(function(b){
-      b.setAttribute("aria-pressed", b.getAttribute("data-mode") === m ? "true" : "false");
-    });
+    syncModeBtn();
     lastCardT = ["", "", "", ""]; lastDim = [-1, -1, -1, -1]; lastShine = [-1, -1, -1, -1];
     /* pindah mode: kartu yang tadi disembunyikan total di dalam
        kantong harus terlihat lagi (Slide menampilkannya sebagai dek;
@@ -3706,10 +3706,11 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
     charmImpulse(m === "slide" ? -1.7 : 1.3);
     wake();
   }
-  segBtns.forEach(function(b){
-    b.addEventListener("click", function(){ setMode(b.getAttribute("data-mode")); });
+  modeBtn.addEventListener("click", function(){
+    setMode(mode === "slide" ? "kantong" : "slide");
   });
   root.setAttribute("data-mode", "kantong");
+  syncModeBtn();
   updateDots();
 
   function slideFrame(now, dt){
@@ -4400,9 +4401,7 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
     PREFS.accent = name; savePrefs();
     if (!THEMES[name]) return;
     root.setAttribute("data-accent", name);
-    accentBtns.forEach(function(b){
-      b.setAttribute("aria-pressed", b.getAttribute("data-set") === name ? "true" : "false");
-    });
+    syncThemeBtn(name);
     if (name === THEME) return;
     THEME = name;
     OX = THEMES[name].wallet; BR = THEMES[name].pocket; DECO = THEMES[name].deco;
@@ -4412,10 +4411,18 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
     snapExamples.forEach(function(ex){ paintSnap(ex.cv, ex.ox, false, ex.id); });
     if (editorOpen) renderEditor(); /* pratinjau + thumbnail tema aktif */
   }
-  accentBtns.forEach(function(btn){
-    btn.addEventListener("click", function(){
-      applyTheme(btn.getAttribute("data-set"));
-    });
+  var THEME_ORDER = ["tembaga", "sage", "frost"];
+  var THEME_NAMES = { tembaga:"Tembaga", sage:"Sage", frost:"Frost" };
+  function syncThemeBtn(name){
+    themeDot.setAttribute("data-set", name);
+    themeLabel.textContent = THEME_NAMES[name] || name;
+    themeBtn.setAttribute("aria-label",
+      "Tema " + (THEME_NAMES[name] || name) + ", ketuk untuk ganti tema");
+  }
+  themeBtn.addEventListener("click", function(){
+    var cur = root.getAttribute("data-accent") || "tembaga";
+    var next = THEME_ORDER[(THEME_ORDER.indexOf(cur) + 1) % THEME_ORDER.length];
+    applyTheme(next);
   });
 
   /* pemilih mata uang tunai: hanya Dompet Hidup yang berganti —
@@ -4484,9 +4491,7 @@ function buildComponent(root, DATA, PREFS, savePrefs, seq) {
   }
   /* terapkan preferensi tersimpan per akun */
   if (PREFS.accent && PREFS.accent !== "tembaga") applyTheme(PREFS.accent);
-  else accentBtns.forEach(function(b){
-    b.setAttribute("aria-pressed", b.getAttribute("data-set") === "tembaga" ? "true" : "false");
-  });
+  else syncThemeBtn("tembaga");
   decos.forEach(function(_, i){ applyDeco(i); });
   applyCharm();
   fillDetail(Math.min(1, N - 1));

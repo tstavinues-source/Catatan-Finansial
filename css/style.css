@@ -1063,7 +1063,7 @@ html.aura-reduce-motion .dock-tab.on svg { animation: none !important; }
       linear-gradient(180deg,#1b1510,#120d09);
     border:2.5px solid #16120a; border-radius:26px;
     box-shadow:6px 6px 0 #16120a;
-    padding:14px 12px 12px; color:#f3eadf;
+    padding:9px 12px 12px; color:#f3eadf;
 }
 .dompet-ratio{ margin:12px 4px 2px; }
 .dompet-ratio-track{
